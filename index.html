@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rivalhw 游戏小站 · 中国象棋，现在可以玩</title>
+<meta name="description" content="rivalhw 的浏览器游戏小站。现在可以玩《中国象棋 · 楚河汉界》：和 AI 对弈，或与朋友同屏。打开浏览器就能玩，不用注册，不用安装。">
+<meta name="theme-color" content="#0e0c0a">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="rivalhw 游戏小站 · 中国象棋">
+<meta property="og:description" content="和会思考的 AI 下一盘中国象棋，或者约朋友同一块屏幕对弈。打开浏览器就能玩。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rivalhw.github.io/games/">
+<meta property="og:image" content="https://rivalhw.github.io/games/assets/xiangqi-board.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171310'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23f0e2c4' stroke='%23a5392b' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='30' font-family='KaiTi,STKaiti,serif' fill='%23a5392b'%3E%E8%B1%A1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0e0c0a;
+  --bg2:#14110d;
+  --ink:#efe6d4;
+  --ink-soft:#cbbfa9;
+  --muted:#a99c87;
+  --gold:#d9b26a;
+  --gold-2:#f2d492;
+  --red:#9f3f2e;
+  --line:rgba(217,178,106,.16);
+  --serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --kai:"Kaiti SC",KaiTi,STKaiti,"FangSong",serif;
+  --wrap:1160px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; color-scheme:dark; -webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  overflow-x:hidden;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(1100px 640px at 82% -8%, rgba(190,126,50,.20), transparent 62%),
+    radial-gradient(900px 620px at -10% 30%, rgba(150,55,38,.13), transparent 60%),
+    var(--bg);
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:1000; pointer-events:none; opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:rgba(217,178,106,.32); color:#fff}
+img{display:block; max-width:100%; height:auto}
+a{color:inherit}
+h1,h2,h3,p,figure{margin:0}
+.wrap{width:100%; max-width:var(--wrap); margin-inline:auto; padding-inline:clamp(20px,5vw,40px)}
+:focus-visible{outline:2px solid var(--gold-2); outline-offset:4px; border-radius:6px}
+.skip-link{
+  position:absolute; left:16px; top:-60px; z-index:2000; padding:10px 18px; border-radius:8px;
+  background:var(--gold-2); color:#1a1306; text-decoration:none; font-weight:700; transition:top .2s;
+}
+.skip-link:focus{top:12px}
+
+/* ---------- header ---------- */
+.site-header{position:relative; z-index:10; padding-top:26px}
+.header-inner{display:flex; align-items:center; justify-content:space-between; gap:24px}
+.brand{display:inline-flex; align-items:center; gap:12px; text-decoration:none}
+.brand-seal{
+  display:grid; place-items:center; width:42px; height:42px; border-radius:11px; line-height:1;
+  color:#1a130a; font-family:var(--kai); font-size:28px; font-weight:700;
+  background:linear-gradient(145deg,#e4bd76,#b98a43);
+  box-shadow:0 8px 22px -10px rgba(217,178,106,.7), inset 0 1px 0 rgba(255,255,255,.42);
+}
+.brand-name{display:flex; flex-direction:column; line-height:1.15}
+.brand-en{font-size:11px; font-weight:700; letter-spacing:.34em; color:var(--gold)}
+.brand-cn{font-family:var(--serif); font-size:17px; letter-spacing:.16em; margin-top:3px}
+.site-nav{display:flex; align-items:center; gap:clamp(16px,3vw,34px); font-size:14px}
+.site-nav a{position:relative; padding:8px 0; color:var(--muted); text-decoration:none; letter-spacing:.08em; transition:color .25s}
+.site-nav a:hover{color:var(--ink)}
+.site-nav a:not(.nav-github)::after{
+  content:""; position:absolute; left:0; right:0; bottom:3px; height:1px; background:var(--gold);
+  transform:scaleX(0); transform-origin:left; transition:transform .3s;
+}
+.site-nav a:not(.nav-github):hover::after{transform:scaleX(1)}
+.site-nav .nav-github{
+  padding:8px 16px; color:var(--ink); border:1px solid rgba(217,178,106,.22); border-radius:999px;
+  transition:border-color .25s, background .25s, color .25s;
+}
+.site-nav .nav-github:hover{border-color:rgba(217,178,106,.55); background:rgba(217,178,106,.07); color:var(--gold-2)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;
+  display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+  align-items:center; gap:clamp(30px,5vw,70px);
+  padding-top:clamp(44px,6.2vw,82px); padding-bottom:clamp(64px,8vw,112px);
+}
+.hero-copy{position:relative; z-index:2}
+.eyebrow{
+  display:flex; align-items:center; gap:12px; margin:0 0 26px;
+  font-size:12.5px; font-weight:600; letter-spacing:.24em; color:var(--gold);
+}
+.eyebrow-dot{width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 4px rgba(217,178,106,.14)}
+.title-cn{
+  display:block; font-family:var(--serif); font-weight:700; color:var(--ink);
+  font-size:clamp(56px,8.1vw,112px); line-height:1.08; letter-spacing:.045em;
+  text-shadow:0 2px 34px rgba(0,0,0,.55); text-wrap:balance;
+}
+.hero-tagline{
+  margin-top:22px; font-family:var(--serif); font-size:clamp(15px,1.55vw,19px); font-weight:500;
+  letter-spacing:.38em; color:var(--gold);
+}
+.hero-lede{margin-top:26px; max-width:30em; font-size:clamp(16px,1.5vw,18.5px); line-height:1.95; color:var(--ink-soft)}
+.hero-actions{display:flex; flex-wrap:wrap; gap:14px; margin-top:38px}
+.btn{
+  display:inline-flex; align-items:center; gap:10px; padding:15px 28px; border-radius:999px;
+  font-size:15px; font-weight:600; letter-spacing:.1em; text-decoration:none; white-space:nowrap;
+  transition:transform .25s, box-shadow .25s, background .25s, border-color .25s;
+}
+.btn-gold{
+  color:#1b1306; background:linear-gradient(135deg,#f6d998,#d1a054);
+  box-shadow:0 14px 34px -14px rgba(217,178,106,.65), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-gold:hover{transform:translateY(-2px); box-shadow:0 18px 44px -14px rgba(217,178,106,.78), inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-arrow{display:inline-block; transition:transform .25s}
+.btn-gold:hover .btn-arrow{transform:translateX(4px)}
+.btn-line{color:var(--ink); border:1px solid rgba(217,178,106,.25); background:rgba(255,255,255,.02)}
+.btn-line:hover{border-color:rgba(217,178,106,.55); background:rgba(217,178,106,.06)}
+.tags{display:flex; flex-wrap:wrap; gap:10px 22px; margin:34px 0 0; padding:0; list-style:none; font-size:13px; color:var(--muted)}
+.tags li{display:flex; align-items:center; gap:9px}
+.tags li::before{content:""; width:4px; height:4px; border-radius:50%; background:rgba(217,178,106,.58)}
+
+.hero-art{position:relative; justify-self:end; width:min(100%,480px)}
+.art-glow{
+  position:absolute; inset:6% 0 -4% 0; z-index:0; pointer-events:none; border-radius:50%;
+  background:radial-gradient(closest-side,rgba(196,135,55,.42),transparent 72%); filter:blur(46px);
+}
+.browser{
+  position:relative; z-index:1; overflow:hidden; border-radius:20px; background:#15110c;
+  border:1px solid rgba(217,178,106,.3);
+  box-shadow:0 50px 90px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4), 0 0 100px -40px rgba(217,178,106,.45);
+  transform:rotate(.7deg);
+}
+.browser-bar{
+  display:flex; align-items:center; gap:14px; height:42px; padding:0 16px;
+  background:linear-gradient(#211a12,#19140e); border-bottom:1px solid rgba(217,178,106,.14);
+}
+.lights{display:flex; gap:6px; flex:0 0 auto}
+.lights i{width:8px; height:8px; border-radius:50%; background:#3a3024}
+.lights i:nth-child(1){background:#8a4a3c}
+.lights i:nth-child(2){background:#94783c}
+.lights i:nth-child(3){background:#4d6c45}
+.browser-url{
+  flex:1; min-width:0; margin-right:32px; padding:4px 10px; text-align:center; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; border-radius:7px; background:rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.04); font:10.5px/1.6 Consolas,"SFMono-Regular",monospace;
+  letter-spacing:.04em; color:rgba(239,230,212,.4);
+}
+.browser-view{aspect-ratio:4/5; overflow:hidden; background:#0b0907}
+.browser-view img{width:100%; height:100%; object-fit:cover; object-position:center center}
+.stamp{
+  position:absolute; left:-20px; bottom:38px; z-index:2; display:grid; place-items:center;
+  width:72px; height:72px; border-radius:10px; transform:rotate(-6deg);
+  background:var(--red); color:#f4e4c8; font-family:var(--kai); font-size:44px; line-height:1;
+  text-shadow:0 1px 0 rgba(0,0,0,.25);
+  box-shadow:0 14px 28px -12px rgba(0,0,0,.8), inset 0 0 0 2px rgba(255,235,205,.32), inset 0 0 0 5px var(--red), inset 0 0 0 6px rgba(255,235,205,.5);
+}
+.art-caption{display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:18px 4px 0; font-size:12px; letter-spacing:.12em; color:rgba(239,230,212,.42)}
+.art-caption b{font-weight:600; color:var(--gold)}
+.art-caption::before{content:""; width:26px; height:1px; background:rgba(217,178,106,.4)}
+
+/* ---------- section headings ---------- */
+.section-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:24px 40px; margin-bottom:42px}
+.section-head .eyebrow{margin-bottom:18px}
+.section-head h2{font-family:var(--serif); font-size:clamp(34px,4.4vw,56px); font-weight:600; line-height:1.25; letter-spacing:.025em; text-wrap:balance}
+.section-note{max-width:31em; margin:0 0 6px; font-size:14.5px; line-height:1.95; color:var(--muted)}
+
+/* ---------- features ---------- */
+.features{padding-top:clamp(48px,7vw,84px); padding-bottom:clamp(64px,8vw,110px); border-top:1px solid rgba(217,178,106,.1)}
+.feature-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+.feature{
+  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
+  min-height:244px; padding:28px 30px 30px; border-radius:20px; border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 100% 0%,var(--halo),transparent 58%),linear-gradient(160deg,#191510,#110e0b 72%);
+  transition:transform .4s cubic-bezier(.2,.7,.2,1), border-color .35s, box-shadow .35s;
+}
+.feature:hover{transform:translateY(-4px); border-color:rgba(239,230,212,.17); box-shadow:0 24px 50px -36px rgba(0,0,0,.9)}
+.feature-glyph{
+  position:absolute; right:10px; bottom:-18px; z-index:-1; pointer-events:none; user-select:none;
+  font-family:var(--kai); font-size:clamp(140px,14vw,188px); line-height:1; color:var(--accent); opacity:.1;
+  transform:rotate(-4deg); transition:transform .5s, opacity .5s;
+}
+.feature:hover .feature-glyph{transform:rotate(-1deg) translateY(-4px); opacity:.16}
+.feature-no{font-family:Georgia,"Times New Roman",serif; font-size:12px; letter-spacing:.16em; color:rgba(239,230,212,.3)}
+.feature h3{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; margin-top:22px; font-family:var(--serif); font-size:clamp(24px,2.5vw,31px); font-weight:700; line-height:1.3; letter-spacing:.04em}
+.feature h3 span{font-family:var(--sans); font-size:11.5px; font-weight:600; letter-spacing:.2em; color:var(--gold); opacity:.85}
+.feature p{margin-top:12px; max-width:30em; font-size:14px; line-height:1.9; color:var(--muted)}
+.f-suan{--accent:#d8a25e;--halo:rgba(170,114,52,.17)}
+.f-shuang{--accent:#c97b65;--halo:rgba(160,70,52,.17)}
+.f-ming{--accent:#84b8d5;--halo:rgba(80,129,160,.18)}
+.f-li{--accent:#9ec28e;--halo:rgba(95,140,86,.16)}
+
+/* ---------- how to play ---------- */
+.howto{padding-top:clamp(44px,6vw,72px); padding-bottom:clamp(64px,8vw,100px); border-top:1px solid rgba(217,178,106,.1)}
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(20px,4vw,46px); margin-top:40px}
+.step{padding-top:24px; border-top:1px solid rgba(217,178,106,.22)}
+.step-no{font-family:Georgia,"Times New Roman",serif; font-size:13px; letter-spacing:.18em; color:var(--gold)}
+.step h3{margin-top:14px; font-family:var(--serif); font-size:clamp(21px,2vw,25px); font-weight:600; line-height:1.4; letter-spacing:.03em}
+.step p{margin-top:10px; font-size:14px; line-height:1.9; color:var(--muted)}
+.step strong{font-weight:600; color:var(--ink-soft)}
+.howto-cta{display:flex; flex-wrap:wrap; align-items:center; gap:18px 24px; margin-top:46px}
+.howto-cta p{font-size:13px; letter-spacing:.08em; color:rgba(239,230,212,.4)}
+
+/* ---------- about ---------- */
+.about{
+  display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(32px,6vw,90px); align-items:start;
+  padding-top:clamp(48px,7vw,92px); padding-bottom:clamp(56px,8vw,104px); border-top:1px solid rgba(217,178,106,.1);
+}
+.about h2{font-family:var(--serif); font-size:clamp(32px,3.8vw,50px); font-weight:600; line-height:1.4; letter-spacing:.02em; text-wrap:balance}
+.about .eyebrow{margin-bottom:20px}
+.about-copy p{font-size:15.5px; line-height:2; color:#c2b6a1}
+.about-copy p + p{margin-top:16px}
+.about-copy strong{color:var(--ink); font-weight:600}
+.about-links{display:flex; flex-wrap:wrap; gap:14px 28px; margin-top:30px}
+.about-links a{padding-bottom:4px; font-size:14px; color:var(--gold-2); text-decoration:none; border-bottom:1px solid rgba(217,178,106,.28); transition:border-color .25s}
+.about-links a:hover{border-color:var(--gold-2)}
+
+/* ---------- footer ---------- */
+.site-footer{border-top:1px solid rgba(217,178,106,.1); padding:28px 0 40px; font-size:12px; letter-spacing:.08em; color:rgba(239,230,212,.4)}
+.footer-inner{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 24px}
+.footer-inner a{color:rgba(239,230,212,.62); text-decoration:none; transition:color .25s}
+.footer-inner a:hover{color:var(--gold-2)}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(18px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .hero-copy{animation:rise .8s .08s both cubic-bezier(.2,.7,.2,1)}
+  .hero-art{animation:rise .9s .22s both cubic-bezier(.2,.7,.2,1)}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr; gap:46px; padding-top:52px}
+  .hero-copy{max-width:640px}
+  .hero-art{justify-self:center; width:min(100%,460px)}
+  .section-note{text-align:left}
+  .about{grid-template-columns:1fr; gap:30px}
+}
+@media (max-width:760px){
+  .steps{grid-template-columns:1fr; gap:26px}
+}
+@media (max-width:600px){
+  .site-header{padding-top:18px}
+  .site-nav{gap:12px}
+  .site-nav a:not(.nav-github){display:none}
+  .brand-seal{width:38px; height:38px; font-size:25px}
+  .brand-cn{font-size:15px}
+  .hero{padding-top:40px; gap:38px; padding-bottom:56px}
+  .title-cn{font-size:clamp(50px,15.5vw,68px)}
+  .hero-tagline{letter-spacing:.24em}
+  .hero-actions{gap:12px; margin-top:30px}
+  .btn{padding:14px 24px}
+  .hero-art{width:min(100%,420px)}
+  .browser{transform:none}
+  .stamp{left:-4px; bottom:28px; width:58px; height:58px; font-size:36px; border-radius:8px}
+  .art-caption{justify-content:center}
+  .feature-grid{grid-template-columns:1fr}
+  .feature{min-height:216px; padding:24px 24px 26px}
+  .section-head{margin-bottom:32px}
+  .features{padding-top:42px; padding-bottom:56px}
+  .about{padding-top:42px; padding-bottom:54px}
+  .about h2{font-size:27px}
+  html,body{overflow-x:clip}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#features">跳到游戏介绍</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="rivalhw 游戏小站 首页">
+      <span class="brand-seal" aria-hidden="true">弈</span>
+      <span class="brand-name"><span class="brand-en">RIVALHW</span><span class="brand-cn">游戏小站</span></span>
+    </a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="#features">亮点</a>
+      <a href="#howto">怎么玩</a>
+      <a href="#about">关于</a>
+      <a class="nav-github" href="https://github.com/rivalhw" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>浏览器小游戏 · 打开即玩</p>
+      <h1 class="title-cn" id="hero-title">中国象棋</h1>
+      <p class="hero-tagline">楚河汉界 · 一盘安静的较量</p>
+      <p class="hero-lede">车走直线，马踏斜日，炮隔山打牛。<br>和会思考的对手下一盘，或者约朋友在同一块屏幕上对弈。</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="xiangqi/">立即开局 <span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="https://github.com/rivalhw/games/tree/main/xiangqi" target="_blank" rel="noopener">查看源码 <span aria-hidden="true">↗</span></a>
+      </div>
+      <ul class="tags" aria-label="游戏特点">
+        <li>α-β 搜索 AI</li>
+        <li>三档难度</li>
+        <li>双人同屏</li>
+        <li>手机可玩</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      <div class="art-glow" aria-hidden="true"></div>
+      <figure class="browser">
+        <div class="browser-bar" aria-hidden="true">
+          <span class="lights"><i></i><i></i><i></i></span>
+          <span class="browser-url">rivalhw.github.io/games/xiangqi/</span>
+        </div>
+        <div class="browser-view">
+          <img src="assets/xiangqi-board.png" width="1440" height="900" alt="中国象棋实机画面：木质棋盘上红黑双方列阵对弈，界面显示轮到红方，并提示将军" decoding="async">
+        </div>
+      </figure>
+      <span class="stamp" aria-hidden="true">弈</span>
+      <p class="art-caption"><b>实机画面</b> 中国象棋 · 楚河汉界</p>
+    </div>
+  </section>
+
+  <section class="features wrap" id="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>棋局亮点</p>
+        <h2 id="features-title">看着简单，<br>下起来有讲究。</h2>
+      </div>
+      <p class="section-note">规矩大家都懂，难的是每一步都比对手多想一点。<br>这盘棋，在浏览器里就能下。</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature f-suan">
+        <span class="feature-glyph" aria-hidden="true">算</span>
+        <span class="feature-no">01</span>
+        <h3>会思考的对手 <span>三档难度</span></h3>
+        <p>α-β 搜索 AI 会在有限时间里往后算很多步，再挑出最值得走的那一手。简单、中等、困难三档，从刚学棋到想认真杀一盘，都找得到合适的对手。</p>
+      </article>
+
+      <article class="feature f-shuang">
+        <span class="feature-glyph" aria-hidden="true">双</span>
+        <span class="feature-no">02</span>
+        <h3>两个人，一块屏幕 <span>双人同屏</span></h3>
+        <p>双人同屏模式：红方先行，两人轮流落子。同一台电脑或手机，就能和朋友、家人面对面来一盘，不用联机，也不用注册账号。</p>
+      </article>
+
+      <article class="feature f-ming">
+        <span class="feature-glyph" aria-hidden="true">明</span>
+        <span class="feature-no">03</span>
+        <h3>每一步都清楚 <span>提示 · 悔棋</span></h3>
+        <p>点一下自己的棋子，所有能走的位置都会亮起来：金点是空位，红框是可以吃的子。拿不准时问一下「提示」，走错了还能悔棋重来。</p>
+      </article>
+
+      <article class="feature f-li">
+        <span class="feature-glyph" aria-hidden="true">离</span>
+        <span class="feature-no">04</span>
+        <h3>打开就能玩 <span>单文件 · 可离线</span></h3>
+        <p>整盘棋只有这一个 HTML 文件：不用安装，不用联网，也没有外部依赖。电脑上双击就能打开，手机上也能流畅落子。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="howto wrap" id="howto" aria-labelledby="howto-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>三步上手</p>
+        <h2 id="howto-title">选好难度，<br>红方先行。</h2>
+      </div>
+      <p class="section-note">不用看长篇规则，会走马、会架炮就可以开始。<br>游戏里也有「规则」按钮，随时可以查。</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <span class="step-no">STEP 01</span>
+        <h3>挑一个难度</h3>
+        <p>在主菜单选择<strong>简单 / 中等 / 困难</strong>。第一次玩，建议从「简单」开始找找手感。</p>
+      </div>
+      <div class="step">
+        <span class="step-no">STEP 02</span>
+        <h3>选一种模式</h3>
+        <p>点<strong>人机对战</strong>，您执红棋先行；想和朋友下，就点<strong>双人同屏</strong>，两个人轮流走。</p>
+      </div>
+      <div class="step">
+        <span class="step-no">STEP 03</span>
+        <h3>点两下，走一步</h3>
+        <p>先点自己的棋子，再点亮起的<strong>目标位置</strong>。轮到您时照屏幕上方提示走——看到「将军」，可别大意。</p>
+      </div>
+    </div>
+
+    <div class="howto-cta">
+      <a class="btn btn-gold" href="xiangqi/">摆好棋盘，来一盘 <span class="btn-arrow" aria-hidden="true">→</span></a>
+      <p>无需下载 · 手机电脑都能玩</p>
+    </div>
+  </section>
+
+  <section class="about wrap" id="about" aria-labelledby="about-title">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>关于小站</p>
+      <h2 id="about-title">和 AI 一起，<br>把想法做成能玩的东西。</h2>
+    </div>
+    <div class="about-copy">
+      <p>这里是我用 AI 辅助开发的浏览器小游戏。它们都是纯前端页面：<strong>打开网页就能玩，不用注册，不用下载。</strong>电脑上可以离线运行，手机上也能直接打开。</p>
+      <p>目前上线的是《中国象棋 · 楚河汉界》。源码在 GitHub 上，欢迎来玩，也欢迎提建议。</p>
+      <div class="about-links">
+        <a href="https://github.com/rivalhw" target="_blank" rel="noopener">GitHub 主页 <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/rivalhw/games" target="_blank" rel="noopener">游戏仓库 <span aria-hidden="true">↗</span></a>
+        <a href="mailto:rivalhw@gmail.com">rivalhw@gmail.com</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 rivalhw · 游戏小站</span>
+    <span>用代码和 AI 做的小游戏 · <a href="https://github.com/rivalhw/games" target="_blank" rel="noopener">在 GitHub 上看源码</a></span>
+  </div>
+</footer>
+</body>
+</html>
