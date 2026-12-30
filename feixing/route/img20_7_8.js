@@ -1,0 +1,8 @@
+/* 云上 · 珠三角航线数据包 —— 生成物，不要手改。来源与许可（全文见 LICENSES.md）：
+ * Elevation: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+ * The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+ * Imagery: Contains modified Copernicus Sentinel data 2025.
+ * Land cover: (c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0).
+ * Vectors: (c) OpenStreetMap contributors (ODbL 1.0). Airports: OurAirports (public domain).
+ * 仅供游戏娱乐，不可用于真实导航。 */
+FXR.put("i40_7_8","data:image/webp;base64,UklGRtACAABXRUJQVlA4IMQCAACwPgCdASoAAgACPolEn0wlI6KiIAgAoBEJaW7hdTTWYU8E73M+QBPYB77ZOimQ99snIe+2TGwW9zD9/ylnz09snIe+1dRaUXQDtKgWS7Xi5OQ99xOGLEpd1C0+Re5D32ydck4YrZnsEXJyHvtk5D4Y1248LXT2ych77ZOmWBeQW+e0YjwjA99snRTIe+0kfrqt5I82IZwgu0qIsXJyHvUZQp+2Gbych77ZOQ99sdBPeO1rvPJyHvtk5D32ycf74lM3k5D34sILtKfOiaVA6pvbJyXVm3N1C06jN3DWLVEt7ZOQ99snIe9RmxDODf6fT2ych77ZOO9lot50TSEiM7hBdpUCyXa8zMxrvOspm7SoFku14uTkN6j9IEKfwpQpkPfbJyHvrEzfH8q7zych77ZOQ99q45OP5V3nk5D32ych76xa9qQ3qLgsl2vFych77VlM3aQlhQbc2vFych77Y5wYB6xXbZLteLk5D32rKZu0pNRrsnIe+2TkPfWbBdpDNDhqEF2lQQj5OFUFCLkxKrRm14uTkPfbEvxlM3aUmigoRcnIe+2TkICVKXa8Wspm7SoFku14uT0qBY9FIWGrtKgWZ89PbJyHvtjiHjvNrxcnIe+2Yy09scQ6iLk5D32ych77ZOP8qicq14uTkPfbJyHvtWREQ8d5te0Ptk5D3pAA/v8n9e19T1zcXVnOZjX1itk23MzMigYgMIEFMhkD4OH45RYjtN+/Md3Tet74/UpoRsU2YiEKwGQnPiYF4g8UJE5OTIni7+yrTfHCg9uXpdL74vgwLeSJfWAoxyKubWEhSANsaipFn7ENGoOF1BBJ6TNmL1TUA0duwurrgFSphzeQJ+IIcKVLzsrMikgVsNYjnAnOTBZaHRExi/IpcgFGCTlF8GhTPiwJXVEFprt9CpBTl8cAlYB4GiJQdrQXrKSrwIAAAAA=");
