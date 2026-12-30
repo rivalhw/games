@@ -12,7 +12,7 @@
 
 | 游戏 | 类型 | 简介 | 在线玩 | 说明 |
 |---|---|---|---|---|
-| 🛫 云上 · 真实飞行体验 | 3D 飞行 | 16 公里海岛、三种飞机；自由飞行、穿环竞速、降落挑战，还有广州→深圳、珠海航线。 | **[进入天空 →](https://rivalhw.github.io/games/feixing/)** | [README](feixing/README.md) |
+| 🛫 云上 · 真实飞行 | 3D 飞行 | 16 公里海岛、三种飞机；自由飞行、穿环竞速、降落挑战，还有广州→深圳、珠海航线。 | **[进入天空 →](https://rivalhw.github.io/games/feixing/)** | [README](feixing/README.md) |
 | 🎯 前线 · 波次生存 | 第一人称射击 | 九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战打到 1:1 乡村老家。 | **[进入战场 →](https://rivalhw.github.io/games/fps/)** | [README](fps/README.md) |
 | 🪖 陆战棋 3D · 野战沙场 | 3D 暗棋 | 兵人棋子、铁路与沙袋工事，把暗棋下成一场野战。 | **[进入战场 →](https://rivalhw.github.io/games/junqi3d/)** | [README](junqi3d/README.md) |
 | ♟️ 中国象棋 · 楚河汉界 | 2D 棋类 | α-β 搜索 AI，三档难度，双人同屏，走法提示和悔棋。 | **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [README](xiangqi/README.md) |
