@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141b17">
+<title>陆战棋 · 军棋对战</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%231d3557' stroke='%23c9a86a' stroke-width='5'/%3E%3Ctext x='50' y='66' font-size='48' text-anchor='middle' fill='%23ffd769'%3E%E2%98%85%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg1:#10161a; --gold:#c9a86a; --goldB:#ffd769; --ivory:#f3ead2;
+  --red:#c0392b; --blue:#2e5fa3; --text:#e8e2d0; --panel:#1b2521;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; margin:0; overflow:hidden;}
+body{
+  background:radial-gradient(130% 90% at 50% -10%, #24332a 0%, var(--bg1) 62%, #0b100d 100%);
+  color:var(--text);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  touch-action:manipulation;
+}
+.stage{height:100dvh; display:flex; flex-direction:column;}
+header{display:flex; align-items:center; gap:8px; padding:6px 10px; flex:0 0 auto;}
+.brand{font-family:KaiTi,STKaiti,"Kaiti SC",serif; font-size:20px; color:var(--gold); letter-spacing:3px; white-space:nowrap; display:flex; align-items:center; gap:7px;}
+.brand .bstar{color:var(--goldB); font-size:16px; text-shadow:0 0 8px #ffd76988;}
+#status{flex:1; text-align:center; font-size:14px; color:#f0e8d2; opacity:.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.iconbtn{background:#ffffff0e; border:1px solid #c9a86a4d; color:var(--gold); border-radius:10px; padding:5px 10px; font-size:14px; cursor:pointer; line-height:1.2;}
+.iconbtn:active{transform:scale(.94);}
+.icons{display:contents;}
+.main{flex:1 1 auto; min-height:0; display:flex; flex-direction:column;}
+#boardWrap{flex:1 1 auto; min-height:0; display:flex; justify-content:center; align-items:center; padding:0 4px;}
+svg#board{height:100%; width:100%; display:block; cursor:pointer;}
+.grav{flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:2px 10px; min-height:30px; overflow-x:auto; scrollbar-width:none;}
+.grav::-webkit-scrollbar{display:none;}
+.grav .gtitle{font-size:12px; color:#b7ac8d; white-space:nowrap; margin-right:2px;}
+.gitem{flex:0 0 auto; font-size:13px; font-weight:700; border-radius:5px; padding:1px 6px; background:linear-gradient(180deg,#fffef8,#eadfc2); border:1px solid #c9b98f; box-shadow:0 2px 0 var(--ly), 0 3px 5px #0008; white-space:nowrap; font-family:KaiTi,STKaiti,serif;}
+.gitem.R{color:#b01c10; --ly:#a32a1c;} .gitem.B{color:#164a9c; --ly:#24539a;}
+.bottombar{flex:0 0 auto; display:flex; gap:10px; justify-content:center; align-items:center; padding:8px 10px calc(8px + env(safe-area-inset-bottom));}
+.btn{background:#ffffff10; border:1px solid #c9a86a66; color:#ecdfbe; border-radius:12px; padding:9px 16px; font-size:15px; cursor:pointer; letter-spacing:1px;}
+.btn:active{transform:scale(.96);}
+.btn.primary{background:linear-gradient(180deg,#e3c288,#b58f4b); border:none; color:#241a08; font-weight:700; box-shadow:0 3px 12px #b58f4b55;}
+.btn:disabled{opacity:.35; pointer-events:none;}
+.btn.big{width:min(78vw,300px); padding:13px 0; font-size:17px; border-radius:14px;}
+.btn.ghost{background:transparent;}
+/* ---------- overlays ---------- */
+.overlay{position:fixed; inset:0; background:#0c110ecc; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:40; opacity:1; transition:opacity .25s;}
+.overlay.hide{opacity:0; pointer-events:none;}
+.card{background:linear-gradient(180deg,#222f28,#18211c); border:1px solid #c9a86a55; border-radius:20px; padding:26px 26px 22px; width:min(88vw,380px); max-height:86dvh; overflow:auto; text-align:center; box-shadow:0 18px 60px #000a; display:flex; flex-direction:column; gap:12px; align-items:center;}
+.emblem{width:76px; height:76px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:36px; color:var(--goldB); text-shadow:0 0 16px #ffd769aa; background:radial-gradient(circle at 50% 35%, #2c3d33, #16201a); box-shadow:0 0 24px #c9a86a33, inset 0 0 18px #0007;}
+.card h1{margin:2px 0 0; font-family:KaiTi,STKaiti,serif; font-size:34px; letter-spacing:10px; color:#f0e3c2; font-weight:700; text-shadow:0 2px 10px #000;}
+.card .sub{margin:0 0 8px; font-size:13px; color:#b7ac8d; letter-spacing:4px;}
+.card .hint{font-size:12px; color:#8d9a8b; margin:6px 0 0;}
+.rules{text-align:left; font-size:14px; line-height:1.75; color:#ddd4bc; padding:0 2px;}
+.rules b{color:var(--goldB); font-weight:600;}
+.rules p{margin:7px 0;}
+#overTitle{font-size:40px; letter-spacing:8px;}
+#overTitle.win{color:#ffd769; text-shadow:0 0 24px #ffd76966;}
+#overTitle.lose{color:#c86f63;}
+#overTitle.draw{color:#a8b8a0;}
+#overReason{font-size:15px; color:#c9c0a6; margin:0;}
+/* ---------- toast & banner ---------- */
+#toast{position:fixed; top:52px; left:50%; transform:translate(-50%,-14px); background:#141d18f0; border:1px solid #c9a86a77; color:#f0e6c8; border-radius:12px; padding:9px 18px; font-size:14px; z-index:60; opacity:0; transition:all .28s; pointer-events:none; white-space:nowrap; box-shadow:0 8px 24px #0009;}
+#toast.show{opacity:1; transform:translate(-50%,0);}
+#banner{white-space:nowrap; position:fixed; top:44%; left:50%; transform:translate(-50%,-50%) scale(.8); z-index:55; background:linear-gradient(180deg,#26332bf5,#141d18f5); border:1px solid #c9a86a99; border-radius:16px; padding:14px 26px; text-align:center; opacity:0; transition:all .22s; pointer-events:none; box-shadow:0 14px 50px #000b;}
+#banner.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+#banner .bt1{font-family:KaiTi,STKaiti,serif; font-size:22px; letter-spacing:2px; color:#f5ecd2;}
+#banner .bt2{font-size:15px; margin-top:5px; letter-spacing:2px;}
+#banner .bt2.good{color:#ffd769;} #banner .bt2.bad{color:#e4796b;} #banner .bt2.mid{color:#a8b8a0;}
+/* ---------- SVG pieces ---------- */
+.pc{transition:transform .3s cubic-bezier(.25,.85,.35,1.15);}
+.pc .in{transition:transform .16s;}
+.pc.sel .in{transform:translateY(-7px) scale(1.07);}
+.pc .tile{fill:none; stroke:none;}
+.pc.sel .tile{stroke:var(--goldB); stroke-width:3.4; filter:drop-shadow(0 0 7px #ffd769aa);}
+.pc.die{opacity:0; transition:opacity .4s;}
+.pc.die .in{transform:scale(.3); transition:transform .4s;}
+.lbl{font-family:KaiTi,STKaiti,"Kaiti SC",serif; font-size:35px; font-weight:900; text-anchor:middle;}
+.lbl.R{fill:#b01c10;} .lbl.B{fill:#164a9c;} .lbl.hl{fill:#fffffff2;} .lbl.sd{fill:#280a0080;}
+.mdot{fill:var(--goldB); stroke:#00000066; stroke-width:1;}
+@keyframes shk{0%,100%{transform:translate(0,0)}18%{transform:translate(-7px,3px)}38%{transform:translate(6px,-4px)}58%{transform:translate(-5px,-2px)}78%{transform:translate(4px,3px)}}
+.pc.shake .in{animation:shk .5s;}
+@keyframes pls{0%,100%{opacity:.9}50%{opacity:.4}}
+.hintdot{fill:#ffd769; stroke:#00000088; stroke-width:1.4; animation:pls 1.1s infinite; pointer-events:none;}
+.hintatk{fill:none; stroke:#ff5d4d; stroke-width:3; animation:pls .9s infinite; pointer-events:none;}
+.lastmk{fill:#ffe08a1f; stroke:#ffe9a8b0; stroke-width:2.2; pointer-events:none;}
+#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:45;}
+#ribbon{position:fixed; left:0; right:0; top:44%; z-index:56; padding:14px 0 12px; text-align:center; pointer-events:none; opacity:0; transform:translateY(-50%) scaleY(.2); transition:opacity .2s, transform .28s cubic-bezier(.2,1.3,.4,1);
+  background:linear-gradient(90deg,transparent,#5c1810ee 22%,#7c2114f5 50%,#5c1810ee 78%,transparent); border-block:1px solid #e8c57a99;}
+#ribbon.B{background:linear-gradient(90deg,transparent,#122c55ee 22%,#1c4178f5 50%,#122c55ee 78%,transparent);}
+#ribbon.show{opacity:1; transform:translateY(-50%) scaleY(1);}
+#ribbon b{display:block; font-family:KaiTi,STKaiti,serif; font-size:30px; letter-spacing:8px; color:#ffe9b4; text-shadow:0 2px 8px #000;}
+#ribbon span{font-size:14px; letter-spacing:4px; color:#f0dcb0;}
+#board{transition:filter 1.2s;}
+.endlose #board{filter:grayscale(.75) brightness(.72);}
+.lite .hintdot,.lite .hintatk{animation:none;}
+.iconbtn.off{opacity:.4;}
+@media (max-width:480px){ header{gap:6px;} .brand{font-size:0; gap:0; letter-spacing:0;} .iconbtn{padding:5px 8px;} } /* 窄屏只留星标，给回合提示让位 */
+/* ---------- 宽屏：棋盘占满整个高度，标题 / 状态 / 阵亡 / 按钮分列两侧 ---------- */
+.wide .stage{display:grid; grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) auto minmax(0,1fr); gap:12px 20px; padding:6px 16px;}
+.wide header,.wide .main{display:contents;}
+.wide #boardWrap{grid-area:1/2/4/3; height:calc(100dvh - 12px); aspect-ratio:796/935; padding:0;}
+.wide .brand{grid-area:1/1; justify-self:end; font-size:30px; letter-spacing:6px; padding-top:14px;}
+.wide .brand .bstar{font-size:24px;}
+.wide .icons{grid-area:1/3; display:flex; flex-wrap:wrap; gap:8px; align-self:start; padding-top:14px;}
+.wide #status{grid-area:3/1; justify-self:end; font-size:20px; padding:12px 20px; margin-bottom:14px; background:#00000038; border:1px solid #c9a86a40; border-radius:12px; max-width:100%;}
+.wide .bottombar{grid-area:3/3; justify-content:flex-start; flex-wrap:wrap; padding:0; margin-bottom:14px;}
+.wide .grav{grid-row:2; width:min(100%,230px); min-height:0; max-height:100%; align-self:center; flex-direction:column; align-items:stretch; gap:8px; padding:14px 12px; overflow:hidden auto;
+  background:linear-gradient(180deg,#00000048,#00000026); border:1px solid #c9a86a40; border-radius:14px;}
+.wide #gravB{grid-column:1; justify-self:end;} .wide #gravR{grid-column:3;}
+.wide .grav .gtitle{font-size:15px; text-align:center; margin:0 0 4px; letter-spacing:3px;}
+.wide .gitem{text-align:center; font-size:18px; padding:4px 6px;}
+.wide .lbl{font-size:39px; letter-spacing:3px;}
+@media (max-aspect-ratio:7/5){ .wide .brand{font-size:21px; letter-spacing:2px;} .wide .brand .bstar{font-size:18px;} .wide #status{font-size:15px; padding:9px 10px; white-space:normal; line-height:1.5;} } /* 窗口偏方、两侧窄：标题缩小、提示换行 */
+@media (max-height:700px){ .wide .stage{gap:8px 14px;} .wide .brand{font-size:22px; padding-top:6px;} .wide .icons{padding-top:6px; gap:6px;} .wide #status{font-size:15px; padding:8px 12px; margin-bottom:6px;} .wide .bottombar{margin-bottom:6px;} .wide .grav{width:min(100%,170px); padding:8px; gap:5px;} .wide .gitem{font-size:14px; padding:2px 5px;} }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div class="brand"><span class="bstar">★</span>陆战棋</div>
+    <div id="status">—</div>
+    <div class="icons"><button class="iconbtn" id="btnFx" title="动画特效开关" aria-label="动画特效开关">✨</button>
+    <button class="iconbtn" id="btnSound">🔊</button>
+    <button class="iconbtn" id="btnRules2">规则</button>
+    <button class="iconbtn" id="btnHome">主页</button></div>
+  </header>
+  <div class="main">
+    <div class="grav" id="gravB"><span class="gtitle">蓝方阵亡</span><span id="gravBList" style="display:contents"></span></div>
+    <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="grav" id="gravR"><span class="gtitle">红方阵亡</span><span id="gravRList" style="display:contents"></span></div>
+  </div>
+  <div class="bottombar">
+    <span id="setupBar" style="display:contents">
+      <button class="btn" id="btnPreset">换布局</button>
+      <button class="btn" id="btnRand">随机</button>
+      <button class="btn primary" id="btnGo">开始对局</button>
+    </span>
+    <span id="playBar" style="display:contents">
+      <button class="btn" id="btnUndo">悔棋</button>
+      <button class="btn" id="btnResign">认输</button>
+    </span>
+  </div>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <div class="emblem">★</div>
+    <h1>陆 战 棋</h1>
+    <p class="sub">军 棋 · 智 谋 对 决</p>
+    <button class="btn primary big" id="btnModeAI">⚔ 人机对战</button>
+    <button class="btn big" id="btnModeHot">👥 双人同屏 · 明棋</button>
+    <button class="btn big ghost" id="btnRules">📜 游戏规则</button>
+    <p class="hint">电脑 / 手机浏览器均可离线游玩</p>
+  </div>
+</div>
+
+<div class="overlay hide" id="rulesOv">
+  <div class="card">
+    <h1 style="font-size:24px; letter-spacing:6px;">游戏规则</h1>
+    <div class="rules">
+      <p><b>目标</b>：夺取对方军旗，或使对方无棋可动。</p>
+      <p><b>大小</b>：司令＞军长＞师长＞旅长＞团长＞营长＞连长＞排长＞工兵。大吃小，同级同归于尽。</p>
+      <p><b>炸弹</b>：与任何棋子同归于尽。<b>地雷</b>：不能移动，除工兵、炸弹外触雷皆亡，工兵可挖雷。<b>军旗</b>：置于大本营，不能移动，司令阵亡后军旗现形。</p>
+      <p><b>走法</b>：公路走一步；铁路直线任意远（不可隔子），工兵在铁路可拐弯。</p>
+      <p><b>行营</b>（圆圈）：营内棋子不受攻击。<b>大本营</b>：棋子进入后不能再移动。</p>
+      <p><b>布局</b>：军旗必须在大本营；地雷只能在后两排；炸弹不能在第一排。布阵时点击两枚棋子可互换。</p>
+      <p><b>暗棋</b>：人机模式敌方棋子背面朝上，阵亡后公开；已移动过的敌子会带 ● 标记（必非地雷军旗）。</p>
+    </div>
+    <button class="btn primary" id="btnRulesClose">知道了</button>
+  </div>
+</div>
+
+<div class="overlay hide" id="overOv">
+  <div class="card">
+    <h1 id="overTitle">胜利</h1>
+    <p id="overReason">—</p>
+    <button class="btn primary big" id="btnAgain">再来一局</button>
+    <button class="btn big ghost" id="btnBackMenu">返回主页</button>
+  </div>
+</div>
+
+<div class="overlay hide" id="confirmOv">
+  <div class="card">
+    <p id="confirmText" style="font-size:16px; margin:4px 0;">确定吗？</p>
+    <div style="display:flex; gap:12px;">
+      <button class="btn primary" id="btnYes">确定</button>
+      <button class="btn" id="btnNo">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="banner"><div class="bt1" id="bnL1"></div><div class="bt2" id="bnL2"></div></div>
+<div id="ribbon"><b></b><span></span></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= 基础常量与棋盘图 ================= */
+const ROWS=12, COLS=5, N=60;
+const id=(r,c)=>r*COLS+c;
+const RC=i=>[Math.floor(i/COLS), i%COLS];
+const other=s=>s==='R'?'B':'R';
+const HQ=new Set([id(0,1),id(0,3),id(11,1),id(11,3)]);
+const CAMPS=new Set([id(2,1),id(2,3),id(3,2),id(4,1),id(4,3),id(7,1),id(7,3),id(8,2),id(9,1),id(9,3)]);
+const KINDS={'司令':{rank:9,count:1},'军长':{rank:8,count:1},'师长':{rank:7,count:2},'旅长':{rank:6,count:2},'团长':{rank:5,count:2},'营长':{rank:4,count:2},'连长':{rank:3,count:3},'排长':{rank:2,count:3},'工兵':{rank:1,count:3},'地雷':{rank:0,count:3},'炸弹':{rank:0,count:2},'军旗':{rank:0,count:1}};
+const VAL={'司令':420,'军长':320,'师长':210,'旅长':150,'团长':110,'营长':80,'连长':55,'排长':38,'工兵':65,'地雷':100,'炸弹':160,'军旗':1000000};
+
+const ADJ=Array.from({length:N},()=>[]);
+const RAILADJ=Array.from({length:N},()=>[]);
+const RAILE=new Set(); const RAIL=new Set();
+const ekey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+(function buildGraph(){
+  for(const r of [1,5,6,10]) for(let c=0;c<COLS;c++) RAIL.add(id(r,c));
+  for(let r=1;r<=10;r++){ RAIL.add(id(r,0)); RAIL.add(id(r,4)); }
+  const addRail=(a,b)=>{ RAILE.add(ekey(a,b)); RAILADJ[a].push(b); RAILADJ[b].push(a); };
+  for(const r of [1,5,6,10]) for(let c=0;c<COLS-1;c++) addRail(id(r,c),id(r,c+1));
+  for(let r=1;r<10;r++){ addRail(id(r,0),id(r+1,0)); addRail(id(r,4),id(r+1,4)); }
+  addRail(id(5,2),id(6,2));
+  const link=(a,b)=>{ if(!ADJ[a].includes(b)){ ADJ[a].push(b); ADJ[b].push(a); } };
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(c<COLS-1) link(id(r,c),id(r,c+1));
+    if(r<ROWS-1){ if(r!==5) link(id(r,c),id(r+1,c)); else if(c===0||c===2||c===4) link(id(r,c),id(r+1,c)); }
+  }
+  for(const k of CAMPS){ const [r,c]=RC(k);
+    for(const dr of [-1,1]) for(const dc of [-1,1]) link(k, id(r+dr,c+dc));
+  }
+})();
+/* 距离图：到红方两个大本营（AI 进攻导航用） */
+function bfsDist(src){ const d=Array(N).fill(999); d[src]=0; const q=[src];
+  while(q.length){ const u=q.shift(); for(const v of ADJ[u]) if(d[v]>d[u]+1){ d[v]=d[u]+1; q.push(v);} } return d; }
+const D_HQ1=bfsDist(id(11,1)), D_HQ2=bfsDist(id(11,3));
+
+/* ================= 几何布局 ================= */
+/* 手机竖屏用窄版；电脑宽屏（WIDE）仍是竖放，但行距收紧、列距与棋子加宽，好让棋盘撑满屏幕高度。
+   HW 是棋子半宽。规则与 AI 只认格子编号，不受影响 */
+let WIDE,MX,MY,SX,SY,GAP,W,H,HW,FRONT_Y,PEAKS;
+function setLayout(wide){ WIDE=wide;
+  [MX,MY,SX,SY,GAP,W,H,HW]=wide?[90,55,154,71,44,796,935,56]:[72,70,109,78,62,580,1060,44];
+  FRONT_Y=(Y(5)+Y(6))/2; PEAKS=[1,3].map(c=>[X(c),FRONT_Y-2]); }
+const X=c=>MX+c*SX;
+const Y=r=>MY+r*SY+(r>5?GAP:0);
+const PX=i=>{ const [r,c]=RC(i); return [X(c),Y(r)]; };
+/* ================= 全局状态 ================= */
+let UID=0;
+const mkPiece=(side,kind)=>({uid:++UID, side, kind, rank:KINDS[kind].rank, moved:false, revealed:false, floor:-1});
+let S=null;
+function freshState(mode){
+  return { phase:'setup', mode, board:Array(N).fill(null), turn:'R', sel:null, targets:[],
+    busy:false, over:null, lastMove:null, plyNoCap:0, history:[], setupSide:'R',
+    presetIdx:{R:0,B:0}, flagRevealed:{R:false,B:false}, dead:{R:[],B:[]}, aiLast:null, plies:0, scars:[] };
+}
+
+/* ================= 布阵预设（红方视角，r6 前排 ~ r11 底排） ================= */
+const PRESETS=[
+ {name:'中路突破', cells:[[6,0,'连长'],[6,1,'排长'],[6,2,'工兵'],[6,3,'排长'],[6,4,'连长'],
+  [7,0,'团长'],[7,2,'营长'],[7,4,'团长'],
+  [8,0,'师长'],[8,1,'炸弹'],[8,3,'军长'],[8,4,'师长'],
+  [9,0,'营长'],[9,2,'司令'],[9,4,'旅长'],
+  [10,0,'排长'],[10,1,'地雷'],[10,2,'旅长'],[10,3,'炸弹'],[10,4,'连长'],
+  [11,0,'地雷'],[11,1,'军旗'],[11,2,'地雷'],[11,3,'工兵'],[11,4,'工兵']]},
+ {name:'固若金汤', cells:[[6,0,'工兵'],[6,1,'连长'],[6,2,'排长'],[6,3,'连长'],[6,4,'排长'],
+  [7,0,'营长'],[7,2,'团长'],[7,4,'营长'],
+  [8,0,'军长'],[8,1,'师长'],[8,3,'炸弹'],[8,4,'团长'],
+  [9,0,'司令'],[9,2,'旅长'],[9,4,'师长'],
+  [10,0,'旅长'],[10,1,'炸弹'],[10,2,'排长'],[10,3,'地雷'],[10,4,'工兵'],
+  [11,0,'连长'],[11,1,'工兵'],[11,2,'地雷'],[11,3,'军旗'],[11,4,'地雷']]},
+ {name:'雷霆突击', cells:[[6,0,'师长'],[6,1,'工兵'],[6,2,'司令'],[6,3,'工兵'],[6,4,'军长'],
+  [7,0,'旅长'],[7,2,'团长'],[7,4,'师长'],
+  [8,0,'炸弹'],[8,1,'连长'],[8,3,'连长'],[8,4,'炸弹'],
+  [9,0,'团长'],[9,2,'营长'],[9,4,'旅长'],
+  [10,0,'营长'],[10,1,'地雷'],[10,2,'排长'],[10,3,'连长'],[10,4,'排长'],
+  [11,0,'地雷'],[11,1,'军旗'],[11,2,'地雷'],[11,3,'排长'],[11,4,'工兵']]}
+];
+function validPlace(side,kind,i){ const [r]=RC(i);
+  if(kind==='军旗') return side==='R' ? (i===id(11,1)||i===id(11,3)) : (i===id(0,1)||i===id(0,3));
+  if(kind==='地雷') return side==='R' ? r>=10 : r<=1;
+  if(kind==='炸弹') return side==='R' ? r!==6 : r!==5;
+  return true;
+}
+function clearSide(side){ for(let i=0;i<N;i++) if(S.board[i]&&S.board[i].side===side) S.board[i]=null; }
+function applyPreset(side,pi){
+  clearSide(side);
+  for(const [r,c,kind] of PRESETS[pi].cells){
+    const pos = side==='R' ? id(r,c) : id(11-r,4-c);
+    S.board[pos]=mkPiece(side,kind);
+  }
+}
+function shuffleSide(side,times){
+  const cells=[]; for(let i=0;i<N;i++) if(S.board[i]&&S.board[i].side===side) cells.push(i);
+  for(let t=0;t<times;t++){
+    const a=cells[Math.floor(Math.random()*cells.length)], b=cells[Math.floor(Math.random()*cells.length)];
+    if(a===b) continue;
+    const pa=S.board[a], pb=S.board[b];
+    if(validPlace(side,pa.kind,b)&&validPlace(side,pb.kind,a)){ S.board[a]=pb; S.board[b]=pa; }
+  }
+}
+
+/* ================= 走法生成与战斗 ================= */
+function movesFor(i, board){
+  board=board||S.board;
+  const p=board[i]; if(!p) return [];
+  if(p.kind==='地雷'||p.kind==='军旗'||HQ.has(i)) return [];
+  const res=new Set();
+  const canEnter=t=>{ const q=board[t]; if(!q) return true; if(q.side===p.side) return false; return !CAMPS.has(t); };
+  for(const t of ADJ[i]) if(canEnter(t)) res.add(t);
+  if(RAIL.has(i)){
+    if(p.kind==='工兵'){
+      const seen=new Set([i]), q=[i];
+      while(q.length){ const u=q.shift();
+        for(const v of RAILADJ[u]){ if(seen.has(v)) continue; seen.add(v);
+          if(board[v]){ if(board[v].side!==p.side && !CAMPS.has(v)) res.add(v); }
+          else { res.add(v); q.push(v); } } }
+    } else {
+      for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        let [r,c]=RC(i), cur=i;
+        while(true){ r+=dr; c+=dc;
+          if(r<0||r>=ROWS||c<0||c>=COLS) break;
+          const nx=id(r,c);
+          if(!RAILE.has(ekey(cur,nx))) break;
+          if(board[nx]){ if(board[nx].side!==p.side && !CAMPS.has(nx)) res.add(nx); break; }
+          res.add(nx); cur=nx;
+        }
+      }
+    }
+  }
+  return [...res];
+}
+function fightK(aKind,aRank,dKind,dRank){
+  if(aKind==='炸弹'||dKind==='炸弹') return 'both';
+  if(dKind==='军旗') return 'win';
+  if(dKind==='地雷') return aKind==='工兵'?'win':'lose';
+  if(aRank>dRank) return 'win';
+  if(aRank<dRank) return 'lose';
+  return 'both';
+}
+function sideHasMoves(side){ for(let i=0;i<N;i++){ const p=S.board[i]; if(p&&p.side===side&&movesFor(i).length) return true; } return false; }
+function aliveCounts(side){
+  const c={}; for(const k in KINDS) c[k]=KINDS[k].count;
+  for(const k of S.dead[side]) c[k]--;
+  return c;
+}
+
+/* ================= SVG 棋盘绘制 ================= */
+const svg=document.getElementById('board');
+let gPieces,gHints,gMarks,gScars,gTop;
+const elems=new Map();
+/* 地形与棋子表面：启动时用 Canvas 画一次并转成图片，之后不再重算（不用 SVG 滤镜，手机上也流畅） */
+let bakeSeed=20251;
+const brnd=()=>(bakeSeed=(Math.imul(bakeSeed,1664525)+1013904223)>>>0)/4294967296;
+function mkCanvas(w,h,k){ const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const x=c.getContext('2d'); x.scale(k,k); return [c,x]; }
+function rr(x,l,t,w,h,r){ x.beginPath(); x.moveTo(l+r,t); x.arcTo(l+w,t,l+w,t+h,r); x.arcTo(l+w,t+h,l,t+h,r); x.arcTo(l,t+h,l,t,r); x.arcTo(l,t,l+w,t,r); x.closePath(); }
+const NOISE=Float32Array.from({length:4096},brnd);
+function vnoise(x,y){ const xi=Math.floor(x), yi=Math.floor(y); let u=x-xi, v=y-yi; u=u*u*(3-2*u); v=v*v*(3-2*v);
+  const r0=(yi&63)<<6, r1=((yi+1)&63)<<6, c0=xi&63, c1=(xi+1)&63;
+  const a=NOISE[r0|c0], b=NOISE[r0|c1], c=NOISE[r1|c0], d=NOISE[r1|c1];
+  return a+(b-a)*u+(c-a+(a-b-c+d)*u)*v; }
+function fbm(x,y,o){ let s=0,a=.5,t=0; while(o--){ s+=a*vnoise(x,y); t+=a; a*=.5; x=x*2.03+17.3; y=y*2.03+9.1; } return s/t; }
+const SEED0=bakeSeed;
+/* 高度场 + 左上方来光的明暗，得到草地 / 泥地 / 山体 */
+function bakeTerrain(){
+  const hm=new Float32Array(W*H), mt=new Float32Array(W*H), rx=WIDE?74:57, ry=WIDE?31:42;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    let h=fbm(x/64,y/64,4)*17;
+    if(Math.abs(y-FRONT_Y)<46) for(const [px,py] of PEAKS){
+      const dx=(x-px)/rx, dy=(y-py)/ry, d=dx*dx+dy*dy;
+      if(d<1){ const m=Math.pow(1-d,1.15), rg=1-Math.abs(2*fbm(x/26+px,y/26,4)-1); const e=m*(12+52*rg*rg); h+=e; mt[y*W+x]=e; }
+    }
+    hm[y*W+x]=h;
+  }
+  const [c,g]=mkCanvas(W,H,1), im=g.createImageData(W,H), D=im.data;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x;
+    const gx=hm[y*W+Math.min(W-1,x+1)]-hm[y*W+Math.max(0,x-1)], gy=hm[Math.min(H-1,y+1)*W+x]-hm[Math.max(0,y-1)*W+x];
+    const n=fbm(x/90+31,y/90+7,3), dn=fbm(x/38+5,y/38+77,3);
+    let R=62+44*n, G=76+34*n, B=44+20*n;
+    const k=Math.max(0,Math.min(1,(dn-.52)*5))*.75; R+=(122-R)*k; G+=(101-G)*k; B+=(68-B)*k;
+    const e=mt[i];
+    if(e>0){ const q=Math.min(1,e/11); R+=(124-R)*q; G+=(113-G)*q; B+=(97-B)*q;
+      const sn=Math.max(0,Math.min(1,(e-37)/7)); R+=(232-R)*sn; G+=(234-G)*sn; B+=(232-B)*sn; }
+    const sh=Math.max(.42,Math.min(1.6,1+(gx+gy)*(e>0?.105:.13)));
+    D[i*4]=R*sh; D[i*4+1]=G*sh; D[i*4+2]=B*sh; D[i*4+3]=255;
+  }
+  g.putImageData(im,0,0); return c;
+}
+function bakeBoard(){
+  const [c,g]=mkCanvas(W,H,2);
+  g.drawImage(bakeTerrain(),0,0,W,H);
+  /* 细颗粒 */
+  const [gc,gg]=mkCanvas(128,128,1), gi=gg.createImageData(128,128);
+  for(let i=0;i<16384;i++){ const v=brnd()<.5?0:255; gi.data.set([v,v,v,brnd()*30],i*4); }
+  gg.putImageData(gi,0,0); g.save(); g.scale(.5,.5); g.fillStyle=g.createPattern(gc,'repeat'); g.fillRect(0,0,W*2,H*2); g.restore();
+  /* 两军阵地微微偏色 */
+  let lg=g.createLinearGradient(0,0,0,H);
+  lg.addColorStop(0,'rgba(34,70,130,.26)'); lg.addColorStop(.42,'rgba(34,70,130,.05)');
+  lg.addColorStop(.58,'rgba(150,52,30,.05)'); lg.addColorStop(1,'rgba(150,52,30,.24)');
+  g.fillStyle=lg; g.fillRect(0,0,W,H);
+  /* 公路：压实的土路 + 车辙 */
+  g.lineCap='round'; g.lineJoin='round';
+  const roads=[]; for(let a=0;a<N;a++) for(const b of ADJ[a]) if(b>a&&!RAILE.has(ekey(a,b))){
+    const [x1,y1]=PX(a),[x2,y2]=PX(b), pts=[], L=Math.hypot(x2-x1,y2-y1), n=Math.ceil(L/12);
+    for(let k=0;k<=n;k++){ const j=(k===0||k===n)?0:(brnd()-.5)*2.6; pts.push([x1+(x2-x1)*k/n-(y2-y1)/L*j, y1+(y2-y1)*k/n+(x2-x1)/L*j]); }
+    roads.push(pts); }
+  const strokeRoads=(w,col,dash)=>{ g.lineWidth=w; g.strokeStyle=col; g.setLineDash(dash||[]);
+    g.beginPath(); for(const p of roads) p.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke(); g.setLineDash([]); };
+  strokeRoads(13,'rgba(28,22,12,.42)'); strokeRoads(9.5,'#8f7a52'); strokeRoads(6.5,'#a58f63');
+  strokeRoads(1.1,'rgba(74,58,32,.55)',[7,4]);
+  /* 铁路：道砟、枕木、双轨 */
+  const rails=[...RAILE].map(k=>k.split('_').map(Number)).map(([a,b])=>{ const [x1,y1]=PX(a),[x2,y2]=PX(b), L=Math.hypot(x2-x1,y2-y1); return {x1,y1,x2,y2,L,ux:(x2-x1)/L,uy:(y2-y1)/L}; });
+  const lines=(w,col,off)=>{ g.lineWidth=w; g.strokeStyle=col; g.beginPath(); for(const e of rails){ const ox=-e.uy*off, oy=e.ux*off;
+    g.moveTo(e.x1+ox,e.y1+oy); g.lineTo(e.x2+ox,e.y2+oy); } g.stroke(); };
+  g.lineCap='butt'; lines(23,'rgba(18,16,12,.4)',0); lines(19,'#6d675b',0);
+  for(const e of rails) for(let k=0;k<e.L*2.2;k++){ const u=brnd()*e.L, v=(brnd()-.5)*20, q=70+brnd()*85|0;
+    g.fillStyle='rgba('+q+','+(q-5)+','+(q-16)+',.8)'; g.fillRect(e.x1+e.ux*u-e.uy*v,e.y1+e.uy*u+e.ux*v,1.5,1.5); }
+  for(const e of rails) for(let u=4;u<e.L;u+=8.2){ g.save(); g.translate(e.x1+e.ux*u,e.y1+e.uy*u); g.rotate(Math.atan2(e.uy,e.ux));
+    g.fillStyle='rgba(0,0,0,.4)'; g.fillRect(-1.2,-8,4.4,17); g.fillStyle=brnd()<.5?'#4b3522':'#57402a'; g.fillRect(-1.9,-8.5,3.8,17); g.restore(); }
+  for(const o of [-4.6,4.6]){ lines(3.4,'rgba(12,12,12,.6)',o+.7); lines(2.5,'#8c9196',o); lines(.9,'#e9eef2',o-.4); }
+  /* 灌木与弹坑：只落在空地上 */
+  const bush=(x,y,r)=>{ g.fillStyle='rgba(8,12,4,.4)'; g.beginPath(); g.ellipse(x+r*.4,y+r*.55,r*1.05,r*.7,0,0,7); g.fill();
+    for(let k=0;k<9;k++){ const a=brnd()*6.28, d=brnd()*r*.6, q=k/9; g.fillStyle='rgb('+(34+q*52|0)+','+(52+q*58|0)+','+(24+q*26|0)+')';
+      g.beginPath(); g.arc(x+Math.cos(a)*d-q*r*.25,y+Math.sin(a)*d-q*r*.3,r*(.62-q*.34),0,7); g.fill(); } };
+  for(let r=0;r<ROWS-1;r++) for(let cc=0;cc<COLS-1;cc++){ if(r===5) continue;
+    const a=id(r,cc),b=id(r+1,cc+1),d=id(r,cc+1),e=id(r+1,cc); if([a,b,d,e].some(i=>CAMPS.has(i))) continue;
+    if(brnd()<.8) bush(X(cc)+SX/2+(brnd()-.5)*5,Y(r)+SY/2+(brnd()-.5)*4,4.5+brnd()*2.5); }
+  for(let k=0,t=0;k<24&&t<900;t++){ const x=30+brnd()*(W-60), y=FRONT_Y+(brnd()-.5)*(WIDE?44:72);
+    if([0,2,4].some(q=>Math.abs(x-X(q))<21)||PEAKS.some(([px,py])=>((x-px)/(WIDE?79:62))**2+((y-py)/(WIDE?36:47))**2<1)) continue;
+    k++; if(brnd()<.25){ g.fillStyle='rgba(24,18,10,.5)'; g.beginPath(); g.ellipse(x,y,7,4.6,0,0,7); g.fill(); g.strokeStyle='rgba(176,150,102,.5)'; g.lineWidth=1.2; g.beginPath(); g.ellipse(x,y+.8,7.6,5.2,0,.2,2.9); g.stroke(); }
+    else bush(x,y,4+brnd()*4); }
+  /* 站点 / 行营 / 大本营 */
+  const label=(t,x,y,sz,col,sp)=>{ g.font='700 '+sz+'px KaiTi,STKaiti,"Kaiti SC",serif'; g.textAlign='center'; g.textBaseline='middle';
+    if('letterSpacing' in g) g.letterSpacing=(sp||0)+'px';
+    g.lineWidth=3; g.strokeStyle='rgba(12,12,6,.62)'; g.strokeText(t,x+(sp||0)/2,y); g.fillStyle=col; g.fillText(t,x+(sp||0)/2,y); };
+  const bag=(x,y,a)=>{ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle='rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(.6,1.6,6,3.9,0,0,7); g.fill();
+    const q=brnd()*22|0; g.fillStyle='rgb('+(158+q)+','+(136+q)+','+(94+q)+')'; g.beginPath(); g.ellipse(0,0,5.7,3.5,0,0,7); g.fill();
+    g.fillStyle='rgba(255,240,200,.3)'; g.beginPath(); g.ellipse(-.8,-1.1,3.8,1.4,0,0,7); g.fill(); g.restore(); };
+  for(let i=0;i<N;i++){ const [x,y]=PX(i);
+    if(CAMPS.has(i)){
+      const rg=g.createRadialGradient(x,y,4,x,y,33); rg.addColorStop(0,'#9c875b'); rg.addColorStop(1,'#6f6040');
+      g.fillStyle=rg; g.beginPath(); g.arc(x,y,31,0,7); g.fill();
+      for(let k=0;k<18;k++){ const a=k/18*Math.PI*2; bag(x+Math.cos(a)*31,y+Math.sin(a)*31,a+Math.PI/2); }
+      g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x+3,y+5,22,5,0,0,7); g.fill();
+      const poly=(col,...p)=>{ g.fillStyle=col; g.beginPath(); p.forEach((q,k)=>k?g.lineTo(x+q[0],y+q[1]):g.moveTo(x+q[0],y+q[1])); g.closePath(); g.fill(); };
+      poly('#7d8755',[-9,-17],[10,-17],[20,4],[1,4]); poly('#59633a',[-9,-17],[1,4],[-19,4]); poly('#23260f',[-9,-13],[-4,4],[-13,4]);
+      g.strokeStyle='rgba(235,240,190,.45)'; g.lineWidth=1; g.beginPath(); g.moveTo(x-9,y-17); g.lineTo(x+10,y-17); g.stroke();
+      label('行营',x,y+15,12.5,'#f0e0b4',2);
+    } else {
+      const hq=HQ.has(i), lx=x-HW-2, ty=y-32, sw=2*HW+4;
+      rr(g,lx,ty,sw,66,11); g.fillStyle=hq?'rgba(96,94,84,.92)':'rgba(30,25,14,.55)'; g.fill();
+      g.strokeStyle='rgba(0,0,0,.5)'; g.lineWidth=2; g.stroke();
+      rr(g,lx+1.6,ty+2,sw-3.2,62.4,9.5); g.strokeStyle=hq?'rgba(230,214,160,.6)':'rgba(214,190,130,.28)'; g.lineWidth=1.1; g.stroke();
+      if(hq){ for(let u=11;u<sw-8;u+=10) for(const yy of [ty+7,ty+59]) bag(lx+u,yy,0);
+        label('大本营',x,y+1,16,'#f3e3b2',2);
+        const fx=x+HW+10.5, fy=y+(WIDE?9:0), col=i<30?'#2f62b0':'#c43524';
+        g.strokeStyle='#1c150a'; g.lineWidth=2.6; g.beginPath(); g.moveTo(fx,fy+6); g.lineTo(fx,fy-39); g.stroke();
+        g.strokeStyle='#d9c08a'; g.lineWidth=1.3; g.stroke();
+        g.fillStyle=col; g.strokeStyle='rgba(0,0,0,.45)'; g.lineWidth=.8; g.beginPath(); g.moveTo(fx+1,fy-39);
+        g.bezierCurveTo(fx+6,fy-42,fx+10,fy-35,fx+17,fy-38); g.lineTo(fx+17,fy-28); g.bezierCurveTo(fx+10,fy-25,fx+6,fy-32,fx+1,fy-29); g.closePath(); g.fill(); g.stroke(); }
+    }
+  }
+  for(const [px] of PEAKS) label('山界',px,FRONT_Y+(WIDE?14:21),17,'#f0e2b8',9);
+  /* 暗角 + 木框 */
+  const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.62); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.36)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+  const ring=(o,i,r1,r2)=>{ rr(g,o,o,W-2*o,H-2*o,r1); const p=g; p.moveTo(i+r2,i); p.arcTo(i,i,i,i+r2,r2); p.arcTo(i,H-i,i+r2,H-i,r2); p.arcTo(W-i,H-i,W-i,H-i-r2,r2); p.arcTo(W-i,i,W-i-r2,i,r2); p.closePath(); };
+  g.save(); g.shadowColor='rgba(0,0,0,.85)'; g.shadowBlur=22; g.shadowOffsetY=6; ring(0,18,0,9); g.fillStyle='#4a2f19'; g.fill('evenodd'); g.restore();
+  g.save(); ring(0,18,0,9); g.clip('evenodd');
+  lg=g.createLinearGradient(0,0,W,H); lg.addColorStop(0,'#7a5230'); lg.addColorStop(.5,'#51341c'); lg.addColorStop(1,'#6a4526'); g.fillStyle=lg; g.fillRect(0,0,W,H);
+  const grain=(vert,o,len)=>{ for(let k=0;k<26;k++){ g.strokeStyle=brnd()<.6?'rgba(28,14,4,.34)':'rgba(230,178,112,.17)'; g.lineWidth=.5+brnd(); g.beginPath();
+    const b=o+k*.72; for(let u=0;u<=len;u+=20){ const v=b+(vnoise(u/90,k*.35+o)-.5)*5; vert?g.lineTo(v,u):g.lineTo(u,v); } g.stroke(); } };
+  grain(true,0,H); grain(true,W-19,H); grain(false,0,W); grain(false,H-19,W); g.restore();
+  rr(g,18,18,W-36,H-36,9); g.strokeStyle='#d3ad63'; g.lineWidth=1.8; g.stroke();
+  rr(g,2,2,W-4,H-4,18); g.strokeStyle='rgba(222,184,112,.55)'; g.lineWidth=1.4; g.stroke();
+  for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){ g.save(); g.translate(sx>0?0:W,sy>0?0:H); g.scale(sx,sy);
+    g.beginPath(); g.moveTo(3,40); g.lineTo(3,16); g.quadraticCurveTo(3,3,16,3); g.lineTo(40,3); g.lineTo(34,16); g.lineTo(16,34); g.closePath();
+    const bg=g.createLinearGradient(0,0,34,34); bg.addColorStop(0,'#f2d48c'); bg.addColorStop(.5,'#b58a40'); bg.addColorStop(1,'#7e5b24'); g.fillStyle=bg; g.fill();
+    g.strokeStyle='rgba(40,24,4,.7)'; g.lineWidth=1; g.stroke(); g.fillStyle='#5b3f16'; g.beginPath(); g.arc(13,13,2.6,0,7); g.fill(); g.restore(); }
+  return c.toDataURL('image/jpeg',.9);
+}
+/* 棋子表面：象牙双层牌——R / B 白面配红蓝底层，K 暗棋蓝背，S 投影，C 焦痕（画布 100×76，原点在 50,36） */
+function bakeFace(type){
+  const [c,g]=mkCanvas(2*HW+12,76,3); g.translate(HW+6,36);
+  if(type==='S'){ g.shadowColor='rgba(0,0,0,.75)'; g.shadowBlur=15; g.shadowOffsetX=900; rr(g,-300-HW+3,-23,2*HW-4,56,11); g.fillStyle='#000'; g.fill(); return c.toDataURL(); }
+  if(type==='C'){ for(let k=0;k<26;k++){ const a=brnd()*6.28, d=brnd()*24, r=9+brnd()*13, x=Math.cos(a)*d, y=Math.sin(a)*d*.72, q=g.createRadialGradient(x,y,0,x,y,r);
+      q.addColorStop(0,'rgba(14,9,4,.3)'); q.addColorStop(1,'rgba(14,9,4,0)'); g.fillStyle=q; g.fillRect(-50,-36,100,76); } return c.toDataURL(); }
+  const lin=(y0,y1,...cs)=>{ const l=g.createLinearGradient(0,y0,0,y1); cs.forEach((k,i)=>l.addColorStop(i/(cs.length-1),k)); return l; };
+  rr(g,-HW,-22,2*HW,54,11); g.fillStyle=type==='R'?lin(10,32,'#c63c2c','#6e150c'):lin(10,32,'#2f66b4','#12305f'); g.fill();
+  if(type==='K'){
+    rr(g,-HW,-30,2*HW,55,11); g.fillStyle=lin(-30,25,'#4d86d6','#2a5da8','#1d4685'); g.fill();
+    g.save(); g.clip(); rr(g,3-HW,-28.5,2*HW-6,21,9); g.fillStyle=lin(-30,-2,'rgba(255,255,255,.32)','rgba(255,255,255,.05)'); g.fill(); g.restore();
+    for(const [dy,f] of [[1.4,'rgba(0,0,0,.45)'],[0,'#f7f0dc']]){ g.beginPath(); for(let k=0;k<10;k++){ const d=k%2?5.5:13, a=-Math.PI/2+k*Math.PI/5; g.lineTo(Math.cos(a)*d,-2+dy+Math.sin(a)*d); } g.closePath(); g.fillStyle=f; g.fill(); }
+  } else {
+    rr(g,-HW,-27,2*HW,54,11); g.fillStyle='#c9b98f'; g.fill();
+    rr(g,-HW,-30,2*HW,54,11); g.fillStyle=lin(-30,24,'#fffef8','#faf4e2','#eadfc2'); g.fill();
+    rr(g,1.2-HW,-28.8,2*HW-2.4,51.6,10); g.strokeStyle='rgba(255,255,255,.95)'; g.lineWidth=1.5; g.stroke();
+  }
+  rr(g,-HW,-30,2*HW,62,11); g.strokeStyle='rgba(10,6,2,.55)'; g.lineWidth=.9; g.stroke();
+  return c.toDataURL();
+}
+const wantWide=()=>innerWidth>innerHeight*1.15;
+function buildBoard(){
+  bakeSeed=SEED0; setLayout(wantWide()); document.body.classList.toggle('wide',WIDE);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  let s='<defs><clipPath id="cpB"><rect width="'+W+'" height="'+H+'" rx="19"/></clipPath>';
+  for(const t of ['R','B','K','S','C']) s+='<image id="tf'+t+'" x="'+(-HW-6)+'" y="-36" width="'+(2*HW+12)+'" height="76" href="'+bakeFace(t)+'"/>';
+  s+='</defs><image width="'+W+'" height="'+H+'" clip-path="url(#cpB)" href="'+bakeBoard()+'"/>';
+  svg.innerHTML=s;
+  const ns='http://www.w3.org/2000/svg';
+  gMarks=document.createElementNS(ns,'g');
+  gHints=document.createElementNS(ns,'g');
+  gPieces=document.createElementNS(ns,'g');
+  gScars=document.createElementNS(ns,'g'); gTop=document.createElementNS(ns,'g');
+  svg.append(gScars,gMarks,gPieces,gHints,gTop);
+}
+/* 窗口变宽 / 变窄、手机转屏时换版式；走子动画途中先等它走完 */
+let relayT=0;
+function relayout(){ clearTimeout(relayT);
+  relayT=setTimeout(()=>{ if(wantWide()===WIDE) return; if(S&&S.busy) return relayout(); buildBoard(); resetElems(); if(S) render(); },160); }
+addEventListener('resize',relayout);
+
+/* ================= 渲染 ================= */
+function faceUp(p){
+  if(!S) return true;
+  if(S.mode==='hotseat') return true;
+  return p.side==='R' || p.revealed || S.phase==='over';
+}
+function pieceMarkup(p){
+  const up=faceUp(p);
+  let inner='<use href="#tf'+(up?p.side:'K')+'"/>';
+  if(up) for(const [cls,y] of [['hl',-1.4],['sd',-3.4],[p.side,-2.6]]) inner+='<text class="lbl '+cls+'" y="'+y+'" dy=".35em">'+p.kind+'</text>'; /* 高光、暗边、正字三层叠出刻痕 */
+  else if(p.moved) inner+='<circle class="mdot" cx="'+(HW-12)+'" cy="-19" r="4.2"/>';
+  return inner+'<rect class="tile" x="'+(-HW)+'" y="-30" width="'+2*HW+'" height="62" rx="11"/>';
+}
+function mkPieceEl(p,i){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','pc');
+  g.innerHTML='<use class="shd" href="#tfS"/><g class="in"></g>';
+  const [x,y]=PX(i);
+  g.style.transform='translate('+x+'px,'+y+'px)';
+  return g;
+}
+function resetElems(){ gPieces.innerHTML=''; gTop.innerHTML=''; elems.clear(); PARTS.length=0; }
+/* 同步某枚棋子的正反面；由背面变正面时播放翻面（delay 供终局逐排翻开） */
+function syncFace(p,g,delay){
+  const key=(faceUp(p)?'u':'d')+(p.moved?'m':'')+p.kind, was=g.dataset.face; if(was===key) return;
+  g.dataset.face=key;
+  const inn=g.querySelector('g.in'), mk=pieceMarkup(p);
+  if(!(fxOn&&was&&was[0]==='d'&&key[0]==='u')){ inn.innerHTML=mk; return; }
+  setTimeout(()=>{ anim(inn,[{transform:'none'},{transform:'translateY(-10px) scale(0,1.12)'}],{duration:130,easing:'ease-in',fill:'forwards'});
+    setTimeout(()=>{ inn.innerHTML=mk; inn.getAnimations().forEach(a=>a.cancel());
+      anim(inn,[{transform:'translateY(-10px) scale(0,1.12)'},{transform:'translateY(-4px) scale(1.06)',offset:.7},{transform:'none'}],{duration:210,easing:'ease-out'}); },130); },delay||0);
+}
+let dropIn=null; /* 下一次 render 时，新建的该方棋子播放“落到棋盘上”的布阵动画 */
+function render(){
+  const seen=new Set(); let nd=0;
+  for(let i=0;i<N;i++){ const p=S.board[i]; if(!p) continue; seen.add(p.uid);
+    let g=elems.get(p.uid);
+    if(!g){ g=mkPieceEl(p,i); gPieces.appendChild(g); elems.set(p.uid,g);
+      if(dropIn===p.side){ const o={duration:300,delay:16*nd++,fill:'backwards',easing:'cubic-bezier(.3,0,.5,1)'};
+        anim(g,[{opacity:0},{opacity:1,offset:.4},{opacity:1}],o);
+        anim(g.querySelector('.in'),[{transform:'translateY(-58px) scale(1.25)'},{transform:'translateY(3px) scale(.97)',offset:.8},{transform:'none'}],o); } }
+    syncFace(p,g,S.phase==='over'?RC(i)[0]*60+RC(i)[1]*25:0);
+    g.setAttribute('class','pc '+p.side+' '+(faceUp(p)?'up':'down')+(S.sel===i?' sel':''));
+    const [x,y]=PX(i);
+    const tf=`translate(${x}px,${y}px)`;
+    if(g.style.transform!==tf) g.style.transform=tf;
+    if(S.sel===i) gPieces.appendChild(g);
+  }
+  for(const [uid,g] of [...elems]){
+    if(!seen.has(uid)){ g.classList.add('die'); elems.delete(uid); setTimeout(()=>g.remove(),450); }
+  }
+  dropIn=null;
+  /* 提示 */
+  let hs='';
+  for(const t of S.targets){ const [x,y]=PX(t);
+    if(S.board[t]) hs+=`<rect class="hintatk" x="${x-HW-4}" y="${y-34}" width="${2*HW+8}" height="70" rx="14"/>`;
+    else hs+=`<circle class="hintdot" cx="${x}" cy="${y}" r="10"/>`;
+  }
+  gHints.innerHTML=hs;
+  /* 上一步标记 */
+  let ms='';
+  if(S.lastMove){ for(const i of S.lastMove){ const [x,y]=PX(i);
+    ms+=`<rect class="lastmk" x="${x-HW-3}" y="${y-33}" width="${2*HW+6}" height="68" rx="13"/>`; } }
+  gMarks.innerHTML=ms;
+  const sc=S.scars.map(([i,a])=>'<use href="#tfC" transform="translate('+PX(i)[0]+','+(PX(i)[1]+4)+') rotate('+a+')"/>').join('');
+  if(gScars.dataset.k!==sc){ gScars.dataset.k=sc; gScars.innerHTML=sc; }
+  document.body.classList.toggle('endlose',S.phase==='over'&&S.mode==='ai'&&!!S.over&&S.over.winner==='B');
+  renderStatus(); renderGrav(); renderButtons();
+}
+const $=q=>document.querySelector(q);
+function renderStatus(){
+  const el=$('#status');
+  if(!S){ el.textContent='—'; return; }
+  if(S.phase==='setup'){
+    const nm=S.mode==='hotseat'?(S.setupSide==='R'?'红方':'蓝方'):'我方';
+    el.innerHTML=`布阵 · ${nm} · <span style="color:#c9a86a">点击两子互换</span>`;
+  } else if(S.phase==='play'){
+    if(S.mode==='ai') el.innerHTML = S.turn==='R'?'🔴 您的回合':'🔵 蓝方思考中…';
+    else el.innerHTML = S.turn==='R'?'🔴 红方回合':'🔵 蓝方回合';
+  } else el.textContent='对局结束';
+}
+function renderGrav(){
+  for(const side of ['R','B']){
+    const list=$(side==='R'?'#gravRList':'#gravBList');
+    if(!S){ list.innerHTML=''; continue; }
+    const cnt={};
+    for(const k of S.dead[side]) cnt[k]=(cnt[k]||0)+1;
+    list.innerHTML=Object.entries(cnt).map(([k,n])=>`<span class="gitem ${side}">${k}${n>1?'×'+n:''}</span>`).join('');
+  }
+}
+function renderButtons(){
+  const setup=S&&S.phase==='setup', play=S&&S.phase==='play';
+  $('#setupBar').style.display=setup?'contents':'none';
+  $('#playBar').style.display=play?'contents':'none';
+  if(setup) $('#btnPreset').textContent='布局·'+PRESETS[S.presetIdx[S.setupSide]].name;
+  if(setup) $('#btnGo').textContent=(S.mode==='hotseat'&&S.setupSide==='R')?'红方布毕 ▸':'开始对局';
+  if(play){
+    const undoOK=S.history.length&&!S.busy&&(S.mode!=='ai'||S.turn==='R');
+    $('#btnUndo').disabled=!undoOK;
+    $('#btnResign').disabled=S.busy;
+  }
+}
+/* ================= 提示条 / 战报 ================= */
+let toastTimer=null;
+function toast(msg,ms){ const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms||1600); }
+function banner(l1,l2,cls,ms,at){ const b=$('#banner'); b.style.top=at===undefined?'44%':RC(at)[0]<6?'70%':'27%';
+  $('#bnL1').textContent=l1; const e2=$('#bnL2'); e2.textContent=l2; e2.className='bt2 '+cls;
+  b.classList.add('show'); setTimeout(()=>b.classList.remove('show'),ms||1100); }
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let ribTimer=null;
+function ribbon(t1,t2,side,ms){ const r=$('#ribbon'); r.children[0].textContent=t1; r.children[1].textContent=t2; r.className='show '+(side||'R');
+  clearTimeout(ribTimer); ribTimer=setTimeout(()=>r.classList.remove('show'),ms||1500); }
+
+/* ================= 动画特效 =================
+   棋子动作用 Web Animations；火光、烟尘、碎片画在全屏 Canvas #fx 上（棋盘坐标系，没有粒子时不占用帧）。
+   默认跟随系统“减少动态效果”，可用 ✨ 按钮改，存 jq_fx。流程只靠 wait() 推进，不等动画回调，页面切到后台也不会卡住。 */
+let fxOn=(()=>{ const v=localStorage.getItem('jq_fx'); return v===null?!matchMedia('(prefers-reduced-motion: reduce)').matches:v==='1'; })();
+const anim=(el,kf,o)=>fxOn&&el&&el.animate?el.animate(kf,o):null;
+const buzz=p=>{ if(fxOn&&navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} };
+const fxc=$('#fx'), fg=fxc.getContext('2d'), PARTS=[]; let fxRaf=0, fxT=0, fxD=1;
+function fxFit(){ fxD=Math.min(2,window.devicePixelRatio||1); fxc.width=Math.round(innerWidth*fxD); fxc.height=Math.round(innerHeight*fxD); }
+addEventListener('resize',fxFit); fxFit();
+const SPR={}; for(const [k,st] of Object.entries({
+  smoke:[[0,'rgba(96,90,82,.62)'],[.5,'rgba(70,66,60,.34)'],[1,'rgba(50,48,44,0)']],
+  dust:[[0,'rgba(198,172,122,.6)'],[.5,'rgba(176,150,104,.3)'],[1,'rgba(150,126,84,0)']],
+  steam:[[0,'rgba(236,236,230,.55)'],[.5,'rgba(214,214,208,.24)'],[1,'rgba(200,200,196,0)']],
+  fire:[[0,'rgba(255,250,214,1)'],[.25,'rgba(255,204,92,.92)'],[.6,'rgba(236,96,24,.5)'],[1,'rgba(140,26,6,0)']],
+  glow:[[0,'rgba(255,244,206,.95)'],[.35,'rgba(255,206,110,.4)'],[1,'rgba(255,170,60,0)']]})){
+  const [c,x]=mkCanvas(64,64,1), q=x.createRadialGradient(32,32,0,32,32,32); for(const [o,col] of st) q.addColorStop(o,col); x.fillStyle=q; x.fillRect(0,0,64,64); SPR[k]=c; }
+const rn=(a,b)=>a+Math.random()*(b-a);
+function part(o){ if(!fxOn||document.hidden||PARTS.length>460) return;
+  PARTS.push(Object.assign({vx:0,vy:0,g:0,dr:0,t:0,life:.6,s0:6,s1:6,a:1,rot:0,vr:0,k:'smoke'},o));
+  if(!fxRaf){ fxT=performance.now(); fxRaf=requestAnimationFrame(fxTick); } }
+function fxTick(now){
+  const dt=Math.min(.05,Math.max(0,(now-fxT)/1000)); fxT=now;
+  fg.setTransform(1,0,0,1,0,0); fg.globalCompositeOperation='source-over'; fg.globalAlpha=1; fg.clearRect(0,0,fxc.width,fxc.height);
+  const m=svg.getScreenCTM();
+  if(!m||!PARTS.length){ PARTS.length=0; fxRaf=0; return; }
+  fg.setTransform(m.a*fxD,0,0,m.d*fxD,m.e*fxD,m.f*fxD);
+  let w=0;
+  for(const p of PARTS){ p.t+=dt; if(p.t>=p.life) continue; PARTS[w++]=p; if(p.t<0) continue;
+    const u=p.t/p.life, f=Math.exp(-p.dr*dt); p.vx*=f; p.vy=p.vy*f+p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+    const sz=p.s0+(p.s1-p.s0)*(1-(1-u)*(1-u));
+    if(p.k==='spark'){ fg.globalCompositeOperation='lighter'; fg.globalAlpha=p.a*(1-u); fg.strokeStyle=p.c||'#ffd27a'; fg.lineWidth=p.s0; fg.beginPath(); fg.moveTo(p.x,p.y); fg.lineTo(p.x-p.vx*.035,p.y-p.vy*.035); fg.stroke(); }
+    else if(p.k==='ring'){ fg.globalCompositeOperation='source-over'; fg.globalAlpha=p.a*(1-u); fg.strokeStyle=p.c||'#ffe6b0'; fg.lineWidth=5*(1-u)+.6; fg.beginPath(); fg.ellipse(p.x,p.y,sz,sz*.72,0,0,7); fg.stroke(); }
+    else if(p.k==='chip'){ fg.globalCompositeOperation='source-over'; fg.globalAlpha=p.a*Math.min(1,(1-u)*2.4); fg.save(); fg.translate(p.x,p.y); fg.rotate(p.rot); fg.scale(1,p.flip?Math.cos(p.t*p.flip):1); fg.fillStyle=p.c; fg.fillRect(-sz/2,-sz*.3,sz,sz*.6); fg.restore(); }
+    else { fg.globalCompositeOperation=(p.k==='fire'||p.k==='glow')?'lighter':'source-over'; fg.globalAlpha=p.a*(p.k==='glow'?(1-u)*(1-u):1-u); fg.drawImage(SPR[p.k],p.x-sz,p.y-sz,sz*2,sz*2); }
+  }
+  PARTS.length=w; fxRaf=requestAnimationFrame(fxTick);
+}
+const fly=(x,y,n,v,o)=>{ for(let k=0;k<n;k++){ const a=Math.random()*6.283, q=rn(.25,1)*v; part(Object.assign({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q},typeof o==='function'?o(k):o)); } };
+function shake(amp,ms){ const f=[]; for(let k=0;k<9;k++){ const d=amp*(1-k/8); f.push({transform:'translate('+rn(-d,d).toFixed(1)+'px,'+rn(-d,d).toFixed(1)+'px)'}); } f.push({transform:'none'}); anim($('#boardWrap'),f,{duration:ms||420}); }
+const IVORY=['#fffdf2','#efe5c9','#cdbd94','#f8f1de'];
+const FX={
+  land(x,y){ for(const d of [-1,1]) for(let k=0;k<4;k++) part({k:'dust',x:x+d*rn(20,42),y:y+rn(18,30),vx:d*rn(20,70),vy:rn(-14,4),dr:3,s0:4,s1:rn(10,17),life:rn(.3,.55),a:.7}); },
+  contact(x,y){ part({k:'glow',x,y,s0:50,s1:64,life:.16}); part({k:'ring',x,y,s0:8,s1:50,life:.28,a:.8});
+    fly(x,y,18,330,()=>({k:'spark',g:420,dr:1.5,s0:rn(1.2,2.6),life:rn(.2,.45)})); fly(x,y,5,40,()=>({k:'dust',s0:8,s1:26,life:.5,a:.6})); },
+  shatter(x,y,side){ fly(x,y,24,230,k=>({k:'chip',c:k%6===0?(side==='R'?'#a5281b':'#1d4b8f'):IVORY[k%4],g:520,dr:1.1,s0:rn(5,12),s1:rn(4,9),rot:rn(0,6),vr:rn(-12,12),life:rn(.5,.9)}));
+    fly(x,y,8,60,()=>({k:'dust',s0:12,s1:36,life:rn(.5,.8),a:.75})); },
+  blast(x,y){ part({k:'glow',x,y,s0:120,s1:190,life:.38}); part({k:'ring',x,y,s0:14,s1:150,life:.5}); part({k:'ring',x,y,s0:4,s1:92,life:.62,a:.6,c:'#ff9a4a'});
+    fly(x,y,20,170,()=>({k:'fire',dr:4,vy:rn(-90,20),s0:rn(16,28),s1:rn(34,54),life:rn(.32,.66)}));
+    for(let k=0;k<18;k++) part({k:'smoke',x:x+rn(-26,26),y:y+rn(-18,14),vx:rn(-36,36),vy:rn(-105,-25),dr:.9,s0:rn(14,24),s1:rn(44,78),life:rn(1,2),t:-rn(0,.22),a:.85});
+    fly(x,y,30,540,()=>({k:'spark',g:560,dr:1.4,s0:rn(1.4,3.2),life:rn(.35,.8),c:Math.random()<.5?'#ffb14a':'#fff0b8'}));
+    fly(x,y,18,300,k=>({k:'chip',c:k%3?'#4a3820':'#7c6138',g:720,dr:.6,vy:rn(-330,-60),s0:rn(4,9),s1:4,vr:rn(-14,14),life:rn(.6,1.1)})); shake(11,520); buzz([60,30,90]); },
+  defuse(x,y){ for(let k=0;k<20;k++){ const a=k/20*6.283; part({k:'spark',x:x+Math.cos(a)*22,y:y+Math.sin(a)*16,vx:Math.cos(a)*120,vy:Math.sin(a)*90,dr:2,s0:2,life:.6,c:k%2?'#9fe8ff':'#ffe9a0'}); } part({k:'ring',x,y,s0:60,s1:18,life:.4,c:'#a8f0c0'}); part({k:'glow',x,y,s0:40,s1:60,life:.4,a:.7}); },
+  party(x,y,n){ const C=['#ffd769','#e4493a','#3f86e0','#f6efd6','#58b368']; part({k:'glow',x,y,s0:40,s1:80,life:.3});
+    fly(x,y,n||40,420,k=>({k:'chip',c:C[k%5],g:240,dr:1.6,s0:rn(6,11),s1:rn(6,10),rot:rn(0,6),vr:rn(-6,6),flip:rn(5,12),life:rn(1.3,2.4)})); fly(x,y,18,380,()=>({k:'spark',g:120,dr:1.8,s0:2,life:rn(.5,1)})); }
+};
+/* 棋子的实际行进路线：工兵铁路拐弯按 BFS 还原，其余都是直线 */
+function routeFor(f,t,p){
+  if(p.kind!=='工兵'||ADJ[f].includes(t)) return [f,t];
+  const par=new Map([[f,-1]]), q=[f];
+  while(q.length&&!par.has(t)){ const u=q.shift(); for(const v of RAILADJ[u]) if(!par.has(v)&&(v===t||!S.board[v])){ par.set(v,u); q.push(v); } }
+  if(!par.has(t)) return [f,t];
+  const r=[]; for(let u=t;u!==-1;u=par.get(u)) r.unshift(u); return r;
+}
+/* 沿折线滑动；声音与烟尘只看走的是铁路还是公路，不看兵种，免得暗棋泄露身份 */
+async function slide(g,pts,rail){
+  const cum=[0]; for(let k=1;k<pts.length;k++) cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+  const L=cum[cum.length-1]||1, ms=fxOn?Math.max(330,Math.min(1050,240+L*.95)):300, st=S;
+  const at=u=>{ const d=u*L; let k=1; while(k<cum.length-1&&cum[k]<d) k++; const q=(d-cum[k-1])/((cum[k]-cum[k-1])||1), a=pts[k-1], b=pts[k]; return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]; };
+  const ease=u=>.5-Math.cos(u*Math.PI)/2, tf=([x,y])=>'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+  const n=Math.max(16,pts.length*8), kf=[]; for(let k=0;k<=n;k++) kf.push({transform:tf(at(ease(k/n)))});
+  g.style.transition='none'; g.style.transform=tf(pts[pts.length-1]); if(g.animate) g.animate(kf,{duration:ms});
+  const o={duration:ms}, up='translateY(-10px) scale(1.06)';
+  anim(g.querySelector('.in'),[{transform:'none'},{transform:up,offset:.22},{transform:up,offset:.78},{transform:'none'}],o);
+  anim(g.querySelector('.shd'),[{transform:'none',opacity:1},{transform:'translate(6px,9px)',opacity:.6,offset:.22},{transform:'translate(6px,9px)',opacity:.6,offset:.78},{transform:'none',opacity:1}],o);
+  sfx(rail?'rail':'step',ms);
+  if(fxOn) for(let u=60;u<ms-40;u+=62) setTimeout(()=>{ if(S!==st) return; const [x,y]=at(ease(u/ms));
+    part(rail?{k:'steam',x:x+rn(-8,8),y:y+rn(-6,14),vx:rn(-12,12),vy:rn(-46,-18),s0:7,s1:rn(20,30),life:rn(.5,.85),a:.7}:{k:'dust',x:x+rn(-26,26),y:y+rn(20,32),vx:rn(-14,14),vy:rn(-16,-2),s0:5,s1:rn(13,21),life:rn(.35,.6),a:.75}); },u);
+  await wait(ms); g.style.transition='';
+}
+/* 司令阵亡：军旗位置升旗特写 */
+async function flagReveal(side){
+  let i=-1; for(let j=0;j<N;j++){ const q=S.board[j]; if(q&&q.side===side&&q.kind==='军旗') i=j; }
+  sfx('bugle'); ribbon(sideLabel(side)+'司令阵亡','军 旗 现 形',side,1700);
+  if(i>=0){ const [x,y]=PX(i), col=side==='R'?'#d03a28':'#2f69c4', g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('transform','translate('+(x-14)+','+(y-26)+')');
+    g.innerHTML='<g><path d="M0,0V-40" stroke="#2a1c08" stroke-width="5" stroke-linecap="round"/><path d="M0,0V-40" stroke="#e8cc8a" stroke-width="2.6" stroke-linecap="round"/><path class="cl" fill="'+col+'" stroke="#0007" d="M1,-40C12,-46 22,-32 38,-39V-17C22,-10 12,-24 1,-18Z"/></g>';
+    gTop.appendChild(g);
+    anim(g.firstChild,[{transform:'scale(.6,0)'},{transform:'scale(1,1.1)',offset:.7},{transform:'none'}],{duration:420});
+    anim(g.querySelector('.cl'),[{transform:'skewY(-7deg)'},{transform:'skewY(8deg)'}],{duration:330,iterations:8,direction:'alternate',easing:'ease-in-out'});
+    part({k:'ring',x,y,s0:20,s1:110,life:.9,c:'#ffd769'}); part({k:'ring',x,y,s0:10,s1:80,life:.9,t:-.3,c:'#ffd769'}); part({k:'glow',x,y,s0:60,s1:90,life:.8,a:.6});
+    setTimeout(()=>g.remove(),2500); }
+  await wait(1500);
+}
+
+/* ================= 输入 ================= */
+function nodeFromEvent(ev){
+  const ctm=svg.getScreenCTM(); if(!ctm) return -1;
+  const x=(ev.clientX-ctm.e)/ctm.a, y=(ev.clientY-ctm.f)/ctm.d;
+  let best=-1,bd=1e9;
+  for(let i=0;i<N;i++){ const [px,py]=PX(i); const d=(px-x)*(px-x)+(py-y)*(py-y);
+    if(d<bd){ bd=d; best=i; } }
+  return bd<=(HW+8)**2?best:-1;
+}
+svg.addEventListener('click',ev=>{ const i=nodeFromEvent(ev); if(i>=0) tap(i); });
+
+function tap(i){
+  if(!S||S.busy||S.phase==='over') return;
+  if(S.phase==='setup') return setupTap(i);
+  if(S.phase!=='play') return;
+  const cur=S.turn;
+  if(S.mode==='ai'&&cur!=='R') return;
+  const p=S.board[i];
+  if(S.sel===null){
+    if(p&&p.side===cur){ const mv=movesFor(i);
+      if(!mv.length&&(p.kind==='地雷'||p.kind==='军旗'||HQ.has(i))){ toast(HQ.has(i)?'大本营中的棋子不能移动':'该棋子不能移动'); sfx('err'); return; }
+      S.sel=i; S.targets=mv; sfx('sel'); render(); }
+    return;
+  }
+  if(i===S.sel){ S.sel=null; S.targets=[]; render(); return; }
+  if(p&&p.side===cur){ const mv=movesFor(i); S.sel=i; S.targets=mv; sfx('sel'); render(); return; }
+  if(S.targets.includes(i)){ const f=S.sel; S.sel=null; S.targets=[]; doMove(f,i); return; }
+  S.sel=null; S.targets=[]; render();
+}
+
+/* ================= 布阵交互 ================= */
+function inSetupZone(i,side){ const [r]=RC(i); return side==='R'?r>=6:r<=5; }
+function setupTap(i){
+  const side=S.setupSide;
+  if(!inSetupZone(i,side)||!S.board[i]||S.board[i].side!==side) { S.sel=null; render(); return; }
+  if(S.sel===null){ S.sel=i; sfx('sel'); render(); return; }
+  if(S.sel===i){ S.sel=null; render(); return; }
+  const a=S.sel,b=i,pa=S.board[a],pb=S.board[b];
+  if(validPlace(side,pa.kind,b)&&validPlace(side,pb.kind,a)){
+    S.board[a]=pb; S.board[b]=pa; S.sel=null; sfx('swap'); render();
+  } else {
+    sfx('err');
+    const bad=!validPlace(side,pa.kind,b)?pa.kind:pb.kind;
+    const why=bad==='军旗'?'军旗只能放在大本营':bad==='地雷'?'地雷只能放在后两排':'炸弹不能放在第一排';
+    toast('⚠ '+why); S.sel=null; render();
+  }
+}
+
+/* ================= 对局流程 ================= */
+function snapshot(){
+  S.history.push(JSON.parse(JSON.stringify({board:S.board,turn:S.turn,plyNoCap:S.plyNoCap,
+    flagRevealed:S.flagRevealed,dead:S.dead,lastMove:S.lastMove,aiLast:S.aiLast,plies:S.plies,scars:S.scars})));
+  if(S.history.length>200) S.history.shift();
+}
+function restore(snap){
+  S.board=snap.board; S.turn=snap.turn; S.plyNoCap=snap.plyNoCap; S.flagRevealed=snap.flagRevealed;
+  S.dead=snap.dead; S.lastMove=snap.lastMove; S.aiLast=snap.aiLast; S.plies=snap.plies; S.scars=snap.scars;
+  S.sel=null; S.targets=[]; S.busy=false; S.over=null;
+  resetElems(); render();
+}
+function kill(p){
+  p.revealed=true; S.dead[p.side].push(p.kind);
+  if(p.kind==='司令'){
+    S.flagRevealed[p.side]=true;
+    for(let j=0;j<N;j++){ const q=S.board[j]; if(q&&q.side===p.side&&q.kind==='军旗') q.revealed=true; }
+  }
+}
+function sideLabel(side){ return S.mode==='ai'?(side==='R'?'我方':'敌方'):(side==='R'?'红方':'蓝方'); }
+async function doMove(f,t){
+  const st=S;
+  S.busy=true; snapshot();
+  const p=S.board[f], q=S.board[t], pts=routeFor(f,t,p).map(PX), rail=!ADJ[f].includes(t)||RAILE.has(ekey(f,t));
+  S.lastMove=[f,t]; S.plies++; S.sel=null; S.targets=[];
+  render();
+  const g=elems.get(p.uid), [tx,ty]=PX(t); gPieces.appendChild(g);
+  if(!q){
+    await slide(g,pts,rail);
+    if(S!==st) return;
+    S.board[t]=p; S.board[f]=null; p.moved=true; S.plyNoCap++;
+    sfx('move'); FX.land(tx,ty); render(); await wait(fxOn?160:40);
+    if(S!==st) return;
+    return finishTurn();
+  }
+  /* 战斗。未翻开又没阵亡的一方，动画、声音、时长一律与普通交战相同，不泄露身份 */
+  const res=fightK(p.kind,p.rank,q.kind,q.rank), known=faceUp(q);
+  const [lx,ly]=pts[pts.length-2], D=Math.hypot(tx-lx,ty-ly), ux=(tx-lx)/D, uy=(ty-ly)/D, off=d=>[tx-ux*d,ty-uy*d];
+  const ax=Math.abs(ux)*(2*HW-4)+Math.abs(uy)*60; pts[pts.length-1]=off(Math.min(D*.8,ax+14));
+  await slide(g,pts,rail);
+  if(S!==st) return;
+  const cp=off(Math.min(D*.8,ax)), hit=off(ax*.5), [hx,hy]=pts[pts.length-1];
+  if(fxOn){ g.style.transition='none'; g.style.transform='translate('+cp[0]+'px,'+cp[1]+'px)';
+    anim(g,[{transform:'translate('+hx+'px,'+hy+'px)'},{transform:'translate('+(hx-ux*12)+'px,'+(hy-uy*12)+'px)',offset:.5,easing:'ease-in'},{transform:'translate('+cp[0]+'px,'+cp[1]+'px)'}],{duration:210});
+    await wait(210); g.style.transition=''; if(S!==st) return; }
+  const gq=elems.get(q.uid); gq.classList.add('shake');
+  sfx('clash'); FX.contact(hit[0],hit[1]); buzz(35); if(fxOn) shake(3,200);
+  await wait(240); if(S!==st) return;
+  const losers=res==='win'?[q]:res==='lose'?[p]:[p,q], hidden=losers.filter(x=>!faceUp(x));
+  if(hidden.length){ for(const x of hidden){ x.revealed=true; syncFace(x,elems.get(x.uid)); } sfx('flip'); await wait(fxOn?620:250); if(S!==st) return; }
+  const an=sideLabel(p.side), dn=sideLabel(q.side), bomb=res==='both'&&(p.kind==='炸弹'||q.kind==='炸弹'), mine=res==='lose'&&known&&q.kind==='地雷';
+  if(bomb||mine){ sfx('boom'); FX.blast(mine?cp[0]:tx,mine?cp[1]:ty); S.scars.push([t,Math.random()*360|0]); if(S.scars.length>14) S.scars.shift(); }
+  else if(res==='win'&&q.kind==='地雷'){ sfx('defuse'); FX.defuse(tx,ty); }
+  else if(res==='win'&&q.kind==='军旗'){ sfx('bugle'); if(S.mode==='ai'&&p.side==='B') FX.shatter(tx,ty,q.side); else FX.party(tx,ty,60); }
+  else { sfx('crack'); for(const x of losers){ const c=x===p?cp:[tx,ty]; FX.shatter(c[0],c[1],x.side); } }
+  if(res==='win'){
+    banner('⚔ '+dn+' '+q.kind+(q.kind==='地雷'?' 被排除':q.kind==='军旗'?' 被夺':' 被歼灭'), q.kind==='军旗'?'夺得军旗！':(p.side==='R'?'进攻得手':'我方受损'), p.side==='R'?'good':'bad',1200,t);
+    kill(q); p.moved=true; p.floor=Math.max(p.floor,q.rank);
+    S.board[t]=p; S.board[f]=null;
+    if(q.kind==='军旗') S.over={winner:p.side,reason:sideLabel(p.side)+'夺得军旗'};
+  } else if(res==='lose'){
+    banner('⚔ '+an+' '+p.kind+' 阵亡', p.side==='R'?'进攻受挫':'成功防守', p.side==='R'?'bad':'good',1200,t);
+    kill(p); q.floor=Math.max(q.floor,p.rank);
+    S.board[f]=null;
+  } else {
+    banner('⚔ 同归于尽', an+' '+p.kind+' × '+dn+' '+q.kind, 'mid',1200,t);
+    kill(p); kill(q);
+    S.board[f]=null; S.board[t]=null;
+  }
+  S.plyNoCap=0;
+  render(); await wait(900);
+  if(S!==st) return;
+  gq.classList.remove('shake');
+  if(!S.over) for(const x of losers) if(x.kind==='司令'){ await flagReveal(x.side); if(S!==st) return; }
+  finishTurn();
+}
+function finishTurn(){
+  if(!S) return;
+  if(S.over) return endGame();
+  if(S.plyNoCap>=120){ S.over={winner:null,reason:'双方鏖战多时未分胜负，握手言和'}; return endGame(); }
+  S.turn=other(S.turn);
+  if(!sideHasMoves(S.turn)){
+    S.over={winner:other(S.turn),reason:sideLabel(S.turn)+'无棋可走'};
+    return endGame();
+  }
+  if(S.mode==='ai'&&S.turn==='B'){ S.busy=true; render(); const st=S; setTimeout(()=>{ if(S===st) aiTurn(); },550); }
+  else { S.busy=false; render(); }
+}
+function endGame(){
+  S.phase='over'; S.busy=true; S.sel=null; S.targets=[];
+  for(let i=0;i<N;i++) if(S.board[i]) S.board[i].revealed=true;
+  render();
+  const w=S.over.winner;
+  let title,cls;
+  if(!w){ title='平 局'; cls='draw'; sfx('draw'); }
+  else if(S.mode==='ai'){ title=w==='R'?'胜 利':'惜 败'; cls=w==='R'?'win':'lose'; sfx(w==='R'?'win':'lose'); }
+  else { title=(w==='R'?'红方':'蓝方')+'胜'; cls='win'; sfx('win'); }
+  const st=S;
+  if(fxOn&&w&&(S.mode!=='ai'||w==='R')) for(let k=0;k<9;k++) setTimeout(()=>{ if(S===st) FX.party(rn(70,W-70),rn(H*.12,H*.55),30); },500+k*340);
+  setTimeout(()=>{
+    if(S!==st) return;
+    $('#overTitle').textContent=title; $('#overTitle').className=cls;
+    $('#overReason').textContent=S.over.reason+' · 共 '+S.plies+' 手';
+    $('#overOv').classList.remove('hide');
+  },fxOn?2100:900);
+}
+function undo(){
+  if(!S||S.busy||S.phase!=='play'||!S.history.length) return;
+  let snap=S.history.pop();
+  if(S.mode==='ai'&&snap.turn==='B'&&S.history.length) snap=S.history.pop();
+  restore(snap); sfx('swap'); toast('已悔棋');
+}
+/* ================= 确认框 ================= */
+let confirmCb=null;
+function askConfirm(text,cb){ $('#confirmText').textContent=text; confirmCb=cb; $('#confirmOv').classList.remove('hide'); }
+$('#btnYes').addEventListener('click',()=>{ $('#confirmOv').classList.add('hide'); if(confirmCb) confirmCb(); });
+$('#btnNo').addEventListener('click',()=>$('#confirmOv').classList.add('hide'));
+/* ================= AI（蓝方） ================= */
+function candKinds(e,i){ /* i 为该子所在格：没动过的棋子仍在布阵位置，可按布阵规则排除身份 */
+  if(e.revealed) return [[e.kind,1]];
+  const alive=aliveCounts('R'); const out=[]; let tot=0;
+  for(const k in KINDS){ const n=alive[k]; if(!n) continue;
+    if(e.moved?(k==='地雷'||k==='军旗'):!validPlace('R',k,i)) continue;
+    if(e.floor>=0){
+      if(k==='炸弹'||k==='军旗') continue;
+      if(k==='地雷'){ if(e.moved) continue; }
+      else if(KINDS[k].rank<=e.floor) continue;
+    }
+    out.push([k,n]); tot+=n;
+  }
+  if(!tot) return [['排长',1]];
+  return out.map(([k,n])=>[k,n/tot]);
+}
+function redFlagPos(){ for(let i of [id(11,1),id(11,3)]){ const p=S.board[i]; if(p&&p.side==='R'&&p.kind==='军旗') return i; } return -1; }
+function targetDist(i){
+  if(S.flagRevealed.R){ const f=redFlagPos(); if(f===id(11,1)) return D_HQ1[i]; if(f===id(11,3)) return D_HQ2[i]; }
+  return Math.min(D_HQ1[i],D_HQ2[i]);
+}
+function advW(p){
+  const t={'司令':1.2,'军长':2.2,'师长':3.2,'旅长':3.4,'团长':3.2,'营长':3,'连长':2.8,'排长':2.6,'炸弹':2.4,
+    '工兵':S.flagRevealed.R?7:2.2};
+  return t[p.kind]||2;
+}
+function aiEval(f,t){
+  const p=S.board[f], q=S.board[t];
+  let s=Math.random()*12-6;
+  const Vp=VAL[p.kind];
+  let assumeSurvive=true;
+  if(q){
+    const cands=candKinds(q,t); let ev=0,pWin=0;
+    for(const [k,w] of cands){
+      const r=fightK(p.kind,p.rank,k,KINDS[k].rank);
+      if(r==='win'){ pWin+=w; ev+=w*(k==='军旗'?1e6:VAL[k]); }
+      else if(r==='lose') ev-=w*Vp;
+      else ev+=w*(VAL[k]-Vp);
+    }
+    s+=ev+10+(q.moved?0:40); /* 鼓励试探没动过的棋子，否则 AI 过于保守、和棋多 */
+    if(p.kind==='工兵'&&!q.moved){ const [r]=RC(t); if(r>=10) s+=28; }
+    assumeSurvive=pWin>=0.5;
+  } else {
+    s+=(targetDist(f)-targetDist(t))*advW(p)*12;
+    if(CAMPS.has(t)) s+=10;
+    if(HQ.has(t)) s-=70;
+  }
+  if(S.aiLast&&S.aiLast.f===t&&S.aiLast.t===f) s-=25;
+  if(assumeSurvive&&!CAMPS.has(t)){
+    const sf=S.board[f], st=S.board[t];
+    S.board[f]=null; S.board[t]=p;
+    let risk=0;
+    for(let i=0;i<N;i++){ const e=S.board[i];
+      if(!e||e.side!=='R'||HQ.has(i)) continue;
+      /* 只用公开信息：不看 e.kind，逐个假设身份判断能否走到 t（工兵在铁路可拐弯，另算），再按概率计入 */
+      const reach=k=>{ S.board[i]={side:'R',kind:k}; const ok=movesFor(i).includes(t); S.board[i]=e; return ok; };
+      const sap=reach('工兵'); if(!sap) continue; /* 工兵走法包含其他兵种的全部走法 */
+      const std=reach('排长');
+      let pDie=0;
+      for(const [k,w] of candKinds(e,i)){
+        if(k==='地雷'||k==='军旗'||(k!=='工兵'&&!std)) continue;
+        const r=fightK(k,KINDS[k].rank,p.kind,p.rank);
+        if(r==='win'||r==='both') pDie+=w;
+      }
+      risk=Math.max(risk,pDie*Vp);
+    }
+    s-=risk*0.75;
+    if(p.kind==='司令'||p.kind==='军长') s-=risk*0.5;
+    S.board[f]=sf; S.board[t]=st;
+  }
+  return s;
+}
+function aiChoose(){
+  const ms=[];
+  for(let i=0;i<N;i++){ const p=S.board[i]; if(!p||p.side!=='B') continue;
+    for(const t of movesFor(i)) ms.push({f:i,t,s:0}); }
+  if(!ms.length) return null;
+  for(const m of ms) m.s=aiEval(m.f,m.t);
+  ms.sort((a,b)=>b.s-a.s);
+  const top=ms.filter(m=>m.s>=ms[0].s-15).slice(0,3);
+  return top[Math.floor(Math.random()*top.length)];
+}
+async function aiTurn(){
+  if(!S||S.phase!=='play'||S.over) return;
+  const mv=aiChoose();
+  if(!mv){ S.over={winner:'R',reason:'蓝方无棋可走'}; return endGame(); }
+  S.aiLast={f:mv.f,t:mv.t};
+  await doMove(mv.f,mv.t);
+}
+
+/* ================= 音效 ================= */
+/* 全部由 Web Audio 现场合成。总线：各声部 → mst → 限幅 → 输出；rev 为短混响（战场回声） */
+let actx=null, mst=null, rev=null, nbuf=null, wind=null, soundOn=localStorage.getItem('jq_sound')!=='0';
+function ac(){
+  if(!actx){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; actx=new A();
+    const c=actx, sr=c.sampleRate, cp=c.createDynamicsCompressor(); cp.threshold.value=-10; cp.ratio.value=12; cp.attack.value=.002; cp.release.value=.2;
+    mst=c.createGain(); mst.gain.value=.7; mst.connect(cp); cp.connect(c.destination);
+    nbuf=c.createBuffer(1,sr*2,sr); const n=nbuf.getChannelData(0); for(let i=0;i<n.length;i++) n[i]=Math.random()*2-1;
+    const ir=c.createBuffer(2,sr*1.3|0,sr); for(let k=0;k<2;k++){ const d=ir.getChannelData(k); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2); }
+    rev=c.createConvolver(); rev.buffer=ir; const rg=c.createGain(); rg.gain.value=.3; rev.connect(rg); rg.connect(mst);
+  }
+  if(actx.state==='suspended') actx.resume(); return actx; }
+function out(g,wet){ g.connect(mst); if(wet) g.connect(rev); }
+function env(g,t,v,d,at){ g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+(at||.003)); g.gain.exponentialRampToValueAtTime(.0001,t+d); }
+/* 单音，f2 为滑音终点 */
+function tone(f,d,type,v,delay,f2,wet){
+  const c=ac(); if(!c) return; const t=c.currentTime+(delay||0), o=c.createOscillator(), g=c.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  env(g,t,v||.12,d); o.connect(g); out(g,wet); o.start(t); o.stop(t+d+.05);
+}
+/* 滤波噪声，fr→f2 扫频 */
+function nz(d,v,delay,type,fr,f2,q,wet){
+  const c=ac(); if(!c) return; const t=c.currentTime+(delay||0), b=c.createBufferSource(), fl=c.createBiquadFilter(), g=c.createGain();
+  b.buffer=nbuf; b.loop=true; fl.type=type; fl.Q.value=q||.7; fl.frequency.setValueAtTime(fr,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+d);
+  env(g,t,v,d); b.connect(fl); fl.connect(g); out(g,wet); b.start(t,Math.random()); b.stop(t+d+.05);
+}
+/* 军号：两路失谐锯齿波 + 随音头张开的低通 */
+function brass(f,d,v,delay){
+  const c=ac(); if(!c) return; const t=c.currentTime+(delay||0), fl=c.createBiquadFilter(), g=c.createGain();
+  fl.type='lowpass'; fl.Q.value=1.2; fl.frequency.setValueAtTime(f*1.4,t); fl.frequency.linearRampToValueAtTime(f*5,t+.06); fl.frequency.linearRampToValueAtTime(f*2.6,t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.03); g.gain.setValueAtTime(v*.85,t+d*.75); g.gain.linearRampToValueAtTime(.0001,t+d);
+  for(const k of [.997,1.004]){ const o=c.createOscillator(); o.type='sawtooth'; o.frequency.value=f*k; o.connect(fl); o.start(t); o.stop(t+d+.05); }
+  fl.connect(g); out(g,true);
+}
+const drum=(t,v)=>{ tone(130,.2,'sine',.4*v,t,62,true); nz(.05,.16*v,t,'lowpass',900); };
+const snare=(t,v)=>{ nz(.1,.2*v,t,'bandpass',2300,1500,.8); tone(210,.06,'triangle',.1*v,t,150); };
+const wood=(t,v,f)=>{ nz(.035,.34*v,t,'bandpass',f||1700,900,1.4); tone((f||1700)*.14,.09,'sine',.3*v,t,(f||1700)*.085); tone((f||1700)*.38,.045,'triangle',.12*v,t); };
+const call=(ns,v)=>ns.forEach(([f,t,d])=>brass(f,d,v,t));
+function sfx(name,ms){
+  if(!soundOn||document.hidden) return;
+  try{
+    if(name==='sel') wood(0,.7,2500);
+    else if(name==='move') wood(0,1,1500);
+    else if(name==='swap'){ wood(0,.6,1900); wood(.09,.7,1600); }
+    else if(name==='deploy'){ for(let k=0;k<9;k++) wood(.27+k*.045,.32+Math.random()*.2,1500+Math.random()*700); }
+    else if(name==='err') tone(150,.16,'square',.07,0,110);
+    else if(name==='flip'){ nz(.12,.1,0,'bandpass',700,2600,1); wood(.13,.6,2100); }
+    else if(name==='step'){ const n=Math.max(2,Math.round((ms||330)/115)); for(let k=0;k<n;k++) nz(.07,.34,k*(ms||330)/n/1000,'bandpass',k%2?620:520,300,.8); }
+    else if(name==='rail'){ const T=(ms||400)/1000; nz(T,.26,0,'lowpass',190,120); for(let t=.03;t<T-.05;t+=.15) for(const e of [0,.05]){ nz(.03,.26,t+e,'bandpass',2900,2100,3); tone(320,.04,'square',.028,t+e,230); } }
+    else if(name==='clash'){ for(let k=0;k<4;k++){ const t=k*.045+Math.random()*.012; nz(.06,.32-k*.04,t,'bandpass',1900,700,.6,true); tone(170,.05,'square',.07,t,80); } tone(105,.2,'sine',.32,0,52); }
+    else if(name==='crack'){ nz(.16,.3,0,'bandpass',1300,420,.8,true); for(let k=0;k<5;k++) wood(.04+k*.05+Math.random()*.03,.34,1100+Math.random()*1300); }
+    else if(name==='boom'){ nz(.05,.55,0,'highpass',900); nz(1.35,.75,0,'lowpass',1700,65,.5,true); tone(96,.85,'sine',.62,0,27); tone(58,1.1,'triangle',.2,.03,24); for(let k=0;k<11;k++) nz(.045,.09,.35+Math.random()*.9,'bandpass',900+Math.random()*2200,0,2); }
+    else if(name==='defuse'){ for(let k=0;k<3;k++){ nz(.02,.16,k*.09,'bandpass',4300,0,6); tone(2300+k*140,.05,'triangle',.05,k*.09); } tone(880,.22,'triangle',.11,.32,0,true); tone(1320,.34,'triangle',.11,.42,0,true); }
+    else if(name==='start'){ for(let k=0;k<8;k++) snare(k*.075,.35+k*.07); drum(.62,1); call([[392,.05,.16],[523,.24,.16],[659,.43,.16],[784,.62,.6]],.085); }
+    else if(name==='bugle'){ drum(0,.9); call([[523,.05,.16],[659,.22,.16],[784,.39,.26],[659,.67,.14],[784,.82,.6]],.09); }
+    else if(name==='win'){ for(let k=0;k<6;k++) snare(k*.07,.5); [.45,.9,1.35].forEach(t=>drum(t,1)); call([[392,0,.13],[392,.15,.13],[523,.3,.3],[659,.62,.26],[784,.9,.42],[659,1.34,.2],[1047,1.56,.9]],.085); call([[262,.3,.55],[392,.9,.42],[523,1.56,.9]],.05); }
+    else if(name==='lose'){ [0,.62,1.24].forEach(t=>drum(t,.8)); call([[392,0,.5],[349,.55,.5],[311,1.1,.5],[262,1.65,1.1]],.06); }
+    else if(name==='draw'){ drum(0,.7); call([[392,0,.3],[440,.34,.3],[392,.68,.6]],.06); }
+    else if(name==='far'){ nz(1.6,.05,0,'lowpass',210,60,.5,true); tone(52,1.1,'sine',.04,0,30); if(Math.random()<.5) nz(1.4,.035,.3+Math.random()*.4,'lowpass',180,60,.5,true); }
+  }catch(e){}
+}
+/* 战场环境声：很轻的风声，对局中偶有远处炮声；静音、切到后台、回主页时淡出 */
+let farAt=0;
+setInterval(()=>{
+  if(!actx||actx.state!=='running') return;
+  const on=soundOn&&S&&S.phase!=='over'&&!document.hidden, now=actx.currentTime;
+  if(on&&!wind){ const b=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain(), l=actx.createOscillator(), lg=actx.createGain();
+    b.buffer=nbuf; b.loop=true; b.playbackRate.value=.6; f.type='bandpass'; f.frequency.value=340; f.Q.value=.9; g.gain.value=0; l.frequency.value=.09; lg.gain.value=150;
+    l.connect(lg); lg.connect(f.frequency); b.connect(f); f.connect(g); g.connect(mst); b.start(); l.start(); wind=g; }
+  if(wind) wind.gain.setTargetAtTime(on?.035:0,now,on?1.2:.25);
+  if(on&&S.phase==='play'&&now>farAt){ if(farAt) sfx('far'); farAt=now+10+Math.random()*16; }
+},800);
+document.addEventListener('pointerdown',()=>{ if(soundOn) ac(); },{once:true});
+
+/* ================= 菜单 / 按钮 ================= */
+function show(sel){ $(sel).classList.remove('hide'); }
+function hide(sel){ $(sel).classList.add('hide'); }
+function newGame(mode){
+  S=freshState(mode);
+  applyPreset('R',0);
+  hide('#menu'); hide('#overOv');
+  resetElems(); dropIn='R'; render();
+  toast(mode==='ai'?'布置阵型后点击「开始对局」':'红方先布阵');
+}
+function startPlay(){
+  if(S.mode==='ai'){
+    const pi=Math.floor(Math.random()*PRESETS.length);
+    applyPreset('B',pi); shuffleSide('B',30);
+  }
+  S.phase='play'; S.turn='R'; S.sel=null; S.targets=[]; S.busy=false; S.history=[];
+  resetElems(); if(S.mode==='ai') dropIn='B'; render();
+  ribbon('两 军 对 垒','红 方 先 行','R',1400); sfx('start');
+}
+$('#btnModeAI').addEventListener('click',()=>{ sfx('sel'); newGame('ai'); });
+$('#btnModeHot').addEventListener('click',()=>{ sfx('sel'); newGame('hotseat'); });
+$('#btnRules').addEventListener('click',()=>show('#rulesOv'));
+$('#btnRules2').addEventListener('click',()=>show('#rulesOv'));
+$('#btnRulesClose').addEventListener('click',()=>hide('#rulesOv'));
+$('#btnPreset').addEventListener('click',()=>{
+  const sd=S.setupSide;
+  S.presetIdx[sd]=(S.presetIdx[sd]+1)%PRESETS.length;
+  applyPreset(sd,S.presetIdx[sd]); S.sel=null; resetElems(); dropIn=sd; render(); sfx('deploy');
+});
+$('#btnRand').addEventListener('click',()=>{
+  const sd=S.setupSide;
+  applyPreset(sd,Math.floor(Math.random()*PRESETS.length));
+  shuffleSide(sd,60); S.sel=null; resetElems(); dropIn=sd; render(); sfx('deploy');
+});
+$('#btnGo').addEventListener('click',()=>{
+  sfx('sel');
+  if(S.mode==='hotseat'&&S.setupSide==='R'){
+    S.setupSide='B'; S.sel=null;
+    applyPreset('B',0); resetElems(); dropIn='B'; render();
+    toast('请蓝方布阵'); return;
+  }
+  startPlay();
+});
+$('#btnUndo').addEventListener('click',undo);
+$('#btnResign').addEventListener('click',()=>{
+  if(!S||S.phase!=='play'||S.busy) return;
+  const loser=S.mode==='ai'?'R':S.turn;
+  askConfirm((S.mode==='ai'?'确定认输？':(loser==='R'?'红方':'蓝方')+'确定认输？'),()=>{
+    S.over={winner:other(loser),reason:sideLabel(loser)+'认输'}; endGame();
+  });
+});
+$('#btnHome').addEventListener('click',()=>{
+  if(S&&S.phase==='play') askConfirm('放弃当前对局返回主页？',()=>{ S=null; show('#menu'); });
+  else { S=null; show('#menu'); }
+});
+$('#btnAgain').addEventListener('click',()=>{ const m=S.mode; hide('#overOv'); newGame(m); });
+$('#btnBackMenu').addEventListener('click',()=>{ hide('#overOv'); S=null; show('#menu'); });
+function paintFx(){ $('#btnFx').classList.toggle('off',!fxOn); document.body.classList.toggle('lite',!fxOn); }
+$('#btnFx').addEventListener('click',()=>{ fxOn=!fxOn; localStorage.setItem('jq_fx',fxOn?'1':'0'); paintFx(); if(!fxOn) PARTS.length=0; toast(fxOn?'动画特效：开':'动画特效：关'); sfx('sel'); });
+paintFx();
+$('#btnSound').addEventListener('click',()=>{
+  soundOn=!soundOn; localStorage.setItem('jq_sound',soundOn?'1':'0');
+  $('#btnSound').textContent=soundOn?'🔊':'🔇';
+  if(soundOn) sfx('sel');
+});
+$('#btnSound').textContent=soundOn?'🔊':'🔇';
+
+/* ================= 启动 ================= */
+buildBoard();
+renderGrav();
+window.G={tap,get S(){return S;},id,movesFor,startPlay,newGame};
+</script>
+</body>
+</html>

@@ -4,42 +4,42 @@
 
 **用 AI 一起做的浏览器小游戏：打开网页就能玩，不用安装，不用注册。**
 
-[🎮 打开游戏主页](https://rivalhw.github.io/games/)　·　[♟️ 立即下一盘象棋](https://rivalhw.github.io/games/xiangqi/)
+[🎮 打开游戏大厅](https://rivalhw.github.io/games/)
 
 </div>
 
-![中国象棋对局画面](assets/xiangqi-board.png)
+## 现在可以玩
 
-## 现在可以玩：中国象棋 · 楚河汉界
+| 游戏 | 类型 | 简介 | 在线玩 | 说明 |
+|---|---|---|---|---|
+| 🪖 陆战棋 3D · 野战沙场 | 3D 暗棋 | 兵人棋子、铁路与沙袋工事，把暗棋下成一场野战。 | **[进入战场 →](https://rivalhw.github.io/games/junqi3d/)** | [README](junqi3d/README.md) |
+| ♟️ 中国象棋 · 楚河汉界 | 2D 棋类 | α-β 搜索 AI，三档难度，双人同屏，走法提示和悔棋。 | **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [README](xiangqi/README.md) |
+| 🎖️ 陆战棋 · 军棋对战 | 2D 暗棋 | 司令、工兵、地雷和炸弹。经典陆战棋，支持人机与双人同屏。 | **[进入棋局 →](https://rivalhw.github.io/games/junqi/)** | [README](junqi/README.md) |
+| 🔵 中国跳棋 · 星阵跃子 | 棋类 | 搭桥、连跳，率先把十枚棋子送进对面的星形营地。 | **[进入棋局 →](https://rivalhw.github.io/games/tiaoqi/)** | [README](tiaoqi/README.md) |
+| 🎱 黑八桌球 · 一杆清台 | 桌球 | 拖动台面瞄准，拉力度条击球；清完己方球，再把黑 8 送进袋。 | **[进入球桌 →](https://rivalhw.github.io/games/zhuoqiu/)** | [README](zhuoqiu/README.md) |
 
-一款单文件、离线可玩的中国象棋：您执红先行，对阵 α-β 搜索 AI，也可以两个人共用一块屏幕轮流走。
+五款都是纯前端页面，在电脑和手机浏览器上都能玩。在线版托管在 GitHub Pages；也可以下载整个仓库离线玩：象棋、陆战棋、跳棋和桌球都是单文件，双击各自的 `index.html` 即可；陆战棋 3D 需要连同它目录里的 `vendor/` 一起保留。手机通过局域网访问的方法见各游戏的 README。
 
-| 在线试玩 | 游戏说明 | 离线文件 |
-|---|---|---|
-| **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [xiangqi/README.md](xiangqi/README.md) | 双击 [xiangqi/index.html](xiangqi/index.html) |
+## 游戏截图
 
-界面、规则、音效和 AI 全部在这一个 `index.html` 里，没有任何外部依赖。电脑上双击即可离线游玩；手机上可以直接打开文件，或按 [象棋说明](xiangqi/README.md) 用局域网服务访问。
-
-### 亮点
-
-- **会思考的对手**：α-β 搜索 AI，简单 / 中等 / 困难三档难度。
-- **双人同屏**：红方先行，两人轮流落子。
-- **每一步都清楚**：点选棋子会标出所有合法落点，支持走法提示、悔棋、认输。
-- **打开就能玩**：单文件，中文界面，适配电脑与手机，不需要联网。
-
-### 怎么玩
-
-1. 在主页选难度，点「人机对战」或「双人同屏」。
-2. 先点自己的棋子，再点亮起的落点：金点是空位，红框是可以吃的子。
-3. 将死或困毙对方获胜；60 回合无吃子、或同一局面重复三次判和。
-
-规则细节见 [xiangqi/README.md](xiangqi/README.md)，游戏内也有「规则」按钮。
+<p align="center">
+  <a href="https://rivalhw.github.io/games/junqi3d/"><img src="junqi3d/screenshots/battlefield.jpg" width="47%" alt="陆战棋 3D 的野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a>
+  <a href="https://rivalhw.github.io/games/xiangqi/"><img src="assets/xiangqi-board.png" width="47%" alt="中国象棋对局画面"></a>
+</p>
+<p align="center">
+  <a href="https://rivalhw.github.io/games/junqi/"><img src="assets/junqi-board.png" width="30%" alt="陆战棋对局画面"></a>
+  <a href="https://rivalhw.github.io/games/tiaoqi/"><img src="assets/tiaoqi-board.png" width="30%" alt="中国跳棋对局画面"></a>
+  <a href="https://rivalhw.github.io/games/zhuoqiu/"><img src="assets/zhuoqiu-table.png" width="30%" alt="黑八桌球对局画面"></a>
+</p>
 
 ## 这个仓库
 
-- **纯静态**：每个游戏都是自己目录下的 `index.html`，HTML、CSS、JavaScript 全在里面；没有构建步骤，没有包管理器。
+- **纯静态**：每个游戏都有自己目录下的 `index.html`，HTML、CSS、JavaScript 全在里面；没有构建步骤，没有包管理器。
 - **不联网也能玩**：电脑上直接双击打开；手机可通过游戏目录里的 `serve.ps1` / `启动手机服务.bat` 在同一 Wi-Fi 下访问。
 - **中文界面**：规则说明、操作提示都是中文，手机和电脑都做了适配。
+- **各有各的玩法**：象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟。
+
+每个游戏的玩法、操作、素材来源和许可，见各目录里的 README。
 
 ## 联系我
 
