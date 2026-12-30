@@ -12,19 +12,21 @@
 
 | 游戏 | 类型 | 简介 | 在线玩 | 说明 |
 |---|---|---|---|---|
+| 🎯 前线 · 波次生存 | 第一人称射击 | 九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战打到 1:1 乡村老家。 | **[进入战场 →](https://rivalhw.github.io/games/fps/)** | [README](fps/README.md) |
 | 🪖 陆战棋 3D · 野战沙场 | 3D 暗棋 | 兵人棋子、铁路与沙袋工事，把暗棋下成一场野战。 | **[进入战场 →](https://rivalhw.github.io/games/junqi3d/)** | [README](junqi3d/README.md) |
 | ♟️ 中国象棋 · 楚河汉界 | 2D 棋类 | α-β 搜索 AI，三档难度，双人同屏，走法提示和悔棋。 | **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [README](xiangqi/README.md) |
 | 🎖️ 陆战棋 · 军棋对战 | 2D 暗棋 | 司令、工兵、地雷和炸弹。经典陆战棋，支持人机与双人同屏。 | **[进入棋局 →](https://rivalhw.github.io/games/junqi/)** | [README](junqi/README.md) |
 | 🔵 中国跳棋 · 星阵跃子 | 棋类 | 搭桥、连跳，率先把十枚棋子送进对面的星形营地。 | **[进入棋局 →](https://rivalhw.github.io/games/tiaoqi/)** | [README](tiaoqi/README.md) |
 | 🎱 黑八桌球 · 一杆清台 | 桌球 | 拖动台面瞄准，拉力度条击球；清完己方球，再把黑 8 送进袋。 | **[进入球桌 →](https://rivalhw.github.io/games/zhuoqiu/)** | [README](zhuoqiu/README.md) |
 
-五款都是纯前端页面，在电脑和手机浏览器上都能玩。在线版托管在 GitHub Pages；也可以下载整个仓库离线玩：象棋、陆战棋、跳棋和桌球都是单文件，双击各自的 `index.html` 即可；陆战棋 3D 需要连同它目录里的 `vendor/` 一起保留。手机通过局域网访问的方法见各游戏的 README。
+六款都是纯前端页面，在电脑和手机浏览器上都能玩。在线版托管在 GitHub Pages；也可以下载整个仓库离线玩：象棋、陆战棋、跳棋和桌球都是单文件，双击各自的 `index.html` 即可；陆战棋 3D 和前线需要保留各自目录里的 `vendor/`（前线要保留整个 `fps` 目录）。手机通过局域网访问的方法见各游戏的 README。
 
 ## 游戏截图
 
 <p align="center">
-  <a href="https://rivalhw.github.io/games/junqi3d/"><img src="junqi3d/screenshots/battlefield.jpg" width="47%" alt="陆战棋 3D 的野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a>
-  <a href="https://rivalhw.github.io/games/xiangqi/"><img src="assets/xiangqi-board.png" width="47%" alt="中国象棋对局画面"></a>
+  <a href="https://rivalhw.github.io/games/fps/"><img src="fps/screenshots/night-street.jpg" width="30%" alt="前线：夜战街区，第一人称持枪迎战来袭的敌兵"></a>
+  <a href="https://rivalhw.github.io/games/junqi3d/"><img src="junqi3d/screenshots/battlefield.jpg" width="30%" alt="陆战棋 3D 的野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a>
+  <a href="https://rivalhw.github.io/games/xiangqi/"><img src="assets/xiangqi-board.png" width="30%" alt="中国象棋对局画面"></a>
 </p>
 <p align="center">
   <a href="https://rivalhw.github.io/games/junqi/"><img src="assets/junqi-board.png" width="30%" alt="陆战棋对局画面"></a>
@@ -37,7 +39,7 @@
 - **纯静态**：每个游戏都有自己目录下的 `index.html`，HTML、CSS、JavaScript 全在里面；没有构建步骤，没有包管理器。
 - **不联网也能玩**：电脑上直接双击打开；手机可通过游戏目录里的 `serve.ps1` / `启动手机服务.bat` 在同一 Wi-Fi 下访问。
 - **中文界面**：规则说明、操作提示都是中文，手机和电脑都做了适配。
-- **各有各的玩法**：象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟。
+- **各有各的玩法**：象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟；前线是第一人称波次生存射击，场景可破坏，还能开车和扔手雷。
 
 每个游戏的玩法、操作、素材来源和许可，见各目录里的 README。
 

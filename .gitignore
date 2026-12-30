@@ -19,6 +19,10 @@
 !/junqi3d/
 !/tiaoqi/
 !/zhuoqiu/
+!/fps/
 
 # 不发布的旧备份
 /junqi/index.html.bak-*
+
+# 不发布的旧版素材（游戏已不再加载）
+/fps/vendor/soldiers.js
