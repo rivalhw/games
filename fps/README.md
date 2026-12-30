@@ -8,45 +8,45 @@
 
 一款第一人称射击游戏：守住阵地，击退一波又一波的敌人。九张战场，昼夜雨雪轮换，房子能炸塌，车能开走；最后一站是按真实村庄 1:1 复原的乡村老家。电脑和手机浏览器都能玩，不用安装，在电脑上不联网也能玩。
 
-![夜战街区](screenshots/night-street.jpg)
+![夜战街区](https://rivalhw.github.io/games/fps/screenshots/night-street.jpg)
 
 *夜战街区：路灯昏黄，手电照出迎面冲来的敌兵，曳光弹从身边擦过。*
 
 ## 精彩画面
 
-![炸塌房屋](screenshots/house-blast.jpg)
+![炸塌房屋](https://rivalhw.github.io/games/fps/screenshots/house-blast.jpg)
 
 *一颗手雷把木屋炸得四分五裂，屋顶和墙板翻飞出去。*
 
-![水柱冲天](screenshots/water-blast.jpg)
+![水柱冲天](https://rivalhw.github.io/games/fps/screenshots/water-blast.jpg)
 
 *手雷落进海里，炸起十几米高的水柱。*
 
-![雨中交火](screenshots/rain-street.jpg)
+![雨中交火](https://rivalhw.github.io/games/fps/screenshots/rain-street.jpg)
 
 *雨天的街区：路面湿亮反光，雨雾里枪口火光一闪，爆头。*
 
-![雪林狙击](screenshots/snow-scope.jpg)
+![雪林狙击](https://rivalhw.github.io/games/fps/screenshots/snow-scope.jpg)
 
 *雪地树林：3 倍镜套住林间的敌人。*
 
-![草原黄昏](screenshots/grassland-dusk.jpg)
+![草原黄昏](https://rivalhw.github.io/games/fps/screenshots/grassland-dusk.jpg)
 
 *草原黄昏：迎着夕阳正面对射。*
 
-![南巷门口](screenshots/village-gate.jpg)
+![南巷门口](https://rivalhw.github.io/games/fps/screenshots/village-gate.jpg)
 
 *乡村老家：晌午的南巷 99 号门口，乡亲们打牌、乘凉、拉家常。*
 
-![农家小院](screenshots/courtyard.jpg)
+![农家小院](https://rivalhw.github.io/games/fps/screenshots/courtyard.jpg)
 
 *走进院子：白瓷砖厢房、红砖地、葡萄架，孩子在院里玩，屋里有人坐着歇息。*
 
-![驾车追击](screenshots/boss-chase.jpg)
+![驾车追击](https://rivalhw.github.io/games/fps/screenshots/boss-chase.jpg)
 
 *决战匪首：他跳上货车逃跑，您开车在村里追，驾驶员视角，方向盘和仪表都会动。*
 
-![夜袭炮位](screenshots/night-raid.jpg)
+![夜袭炮位](https://rivalhw.github.io/games/fps/screenshots/night-raid.jpg)
 
 *夜袭炮位：半夜的村巷亮着窗灯，顺着标记去炸掉敌人的迫击炮。*
 
@@ -213,45 +213,45 @@ A first-person shooter: hold your ground against wave after wave of enemies. Nin
 
 **The game's interface is in Chinese only.** Where it helps, this guide gives the Chinese label next to the English name.
 
-![Night street fight](screenshots/night-street.jpg)
+![Night street fight](https://rivalhw.github.io/games/fps/screenshots/night-street.jpg)
 
 *Night in the city: dim street lamps, your flashlight picks out the soldiers charging at you, and tracers zip past.*
 
 ## Highlights in pictures
 
-![House blown apart](screenshots/house-blast.jpg)
+![House blown apart](https://rivalhw.github.io/games/fps/screenshots/house-blast.jpg)
 
 *One grenade tears a wooden house apart, sending the roof and wall panels flying.*
 
-![Water column](screenshots/water-blast.jpg)
+![Water column](https://rivalhw.github.io/games/fps/screenshots/water-blast.jpg)
 
 *A grenade lands in the sea and throws up a column of water more than ten metres high.*
 
-![Firefight in the rain](screenshots/rain-street.jpg)
+![Firefight in the rain](https://rivalhw.github.io/games/fps/screenshots/rain-street.jpg)
 
 *A rainy street: glossy wet asphalt, a muzzle flash in the mist, a headshot.*
 
-![Scope in the snow](screenshots/snow-scope.jpg)
+![Scope in the snow](https://rivalhw.github.io/games/fps/screenshots/snow-scope.jpg)
 
 *Snowy woods: an enemy between the trees in the 3x scope.*
 
-![Grassland at dusk](screenshots/grassland-dusk.jpg)
+![Grassland at dusk](https://rivalhw.github.io/games/fps/screenshots/grassland-dusk.jpg)
 
 *Grassland at dusk: a head-on exchange of fire against the evening sun.*
 
-![South Lane gate](screenshots/village-gate.jpg)
+![South Lane gate](https://rivalhw.github.io/games/fps/screenshots/village-gate.jpg)
 
 *The home village: at noon, neighbours play games, rest and chat outside No. 99, South Lane.*
 
-![Farmhouse courtyard](screenshots/courtyard.jpg)
+![Farmhouse courtyard](https://rivalhw.github.io/games/fps/screenshots/courtyard.jpg)
 
 *Inside the courtyard: a white-tiled wing, red brick paving and a grape trellis, with children playing and someone resting indoors.*
 
-![Car chase](screenshots/boss-chase.jpg)
+![Car chase](https://rivalhw.github.io/games/fps/screenshots/boss-chase.jpg)
 
 *The final showdown: the bandit chief flees in a truck and you chase him through the village from the driver's seat, with a moving steering wheel and gauges.*
 
-![Night raid](screenshots/night-raid.jpg)
+![Night raid](https://rivalhw.github.io/games/fps/screenshots/night-raid.jpg)
 
 *Night raid: window lights glow along the village lane as you follow the markers to destroy the enemy mortars.*
 

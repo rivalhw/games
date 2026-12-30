@@ -8,15 +8,15 @@
 
 一套 3D 军棋（陆战棋）：棋子是全副武装的士兵，棋盘是铺着铁路、公路和沙袋工事的野外战场。电脑和手机浏览器都能玩，不用安装，在电脑上不联网也能玩。
 
-![战场全景](screenshots/battlefield.jpg)
+![战场全景](https://rivalhw.github.io/games/junqi3d/screenshots/battlefield.jpg)
 
 *开局列阵：红方是自己，蓝方的铭牌一片空白，不知道谁是谁。*
 
-![短兵相接](screenshots/duel.jpg)
+![短兵相接](https://rivalhw.github.io/games/junqi3d/screenshots/duel.jpg)
 
 *两军相遇：镜头推近，双方对射，倒下的一方才亮出身份。*
 
-![炸弹爆炸](screenshots/explosion.jpg)
+![炸弹爆炸](https://rivalhw.github.io/games/junqi3d/screenshots/explosion.jpg)
 
 *踩上炸弹：火光、冲击波和碎石一起掀开，双方同归于尽，地上留下焦痕。*
 
@@ -159,15 +159,15 @@ A 3D version of Junqi (陆战棋, also known as Land Battle Chess or Luzhanqi). 
 
 The in-game interface is in Chinese only. This guide gives the Chinese label next to each button and piece.
 
-![The battlefield](screenshots/battlefield.jpg)
+![The battlefield](https://rivalhw.github.io/games/junqi3d/screenshots/battlefield.jpg)
 
 *Opening positions: you are Red. Blue's nameplates are blank, so you can't tell who is who.*
 
-![A firefight](screenshots/duel.jpg)
+![A firefight](https://rivalhw.github.io/games/junqi3d/screenshots/duel.jpg)
 
 *Two soldiers meet: the camera moves in, both open fire, and only the one who falls is identified.*
 
-![A bomb goes off](screenshots/explosion.jpg)
+![A bomb goes off](https://rivalhw.github.io/games/junqi3d/screenshots/explosion.jpg)
 
 *Running into a bomb: a fireball, a shock wave and flying debris. Both pieces are lost and the ground stays scorched.*
 

@@ -12,14 +12,14 @@
 
 | 游戏 | 类型 | 简介 | 在线玩 | 说明 |
 |---|---|---|---|---|
-| 🛩️ 云上 · 自由飞行 | 3D 飞行 | 一座海岛、一架小飞机；自由飞行、穿环竞速、降落挑战。 | **[进入海岛 →](https://rivalhw.github.io/games/feixing_freeflight/)** | [README](feixing_freeflight/README.md) |
-| 🛫 云上 · 真实飞行 | 3D 飞行 | 16 公里海岛、三种飞机；自由飞行、穿环竞速、降落挑战，还有广州→深圳、珠海航线。 | **[进入天空 →](https://rivalhw.github.io/games/feixing/)** | [README](feixing/README.md) |
-| 🎯 前线 · 波次生存 | 第一人称射击 | 九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战打到 1:1 乡村老家。 | **[进入战场 →](https://rivalhw.github.io/games/fps/)** | [README](fps/README.md) |
-| 🪖 陆战棋 3D · 野战沙场 | 3D 暗棋 | 兵人棋子、铁路与沙袋工事，把暗棋下成一场野战。 | **[进入战场 →](https://rivalhw.github.io/games/junqi3d/)** | [README](junqi3d/README.md) |
-| ♟️ 中国象棋 · 楚河汉界 | 2D 棋类 | α-β 搜索 AI，三档难度，双人同屏，走法提示和悔棋。 | **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [README](xiangqi/README.md) |
-| 🎖️ 陆战棋 · 军棋对战 | 2D 暗棋 | 司令、工兵、地雷和炸弹。经典陆战棋，支持人机与双人同屏。 | **[进入棋局 →](https://rivalhw.github.io/games/junqi/)** | [README](junqi/README.md) |
-| 🔵 中国跳棋 · 星阵跃子 | 棋类 | 搭桥、连跳，率先把十枚棋子送进对面的星形营地。 | **[进入棋局 →](https://rivalhw.github.io/games/tiaoqi/)** | [README](tiaoqi/README.md) |
-| 🎱 黑八桌球 · 一杆清台 | 桌球 | 拖动台面瞄准，拉力度条击球；清完己方球，再把黑 8 送进袋。 | **[进入球桌 →](https://rivalhw.github.io/games/zhuoqiu/)** | [README](zhuoqiu/README.md) |
+| 🛩️ 云上 · 自由飞行 | 3D 飞行 | 一座海岛、一架小飞机；自由飞行、穿环竞速、降落挑战。 | **[进入海岛 →](https://rivalhw.github.io/games/feixing_freeflight/)** | [README](https://github.com/rivalhw/games/blob/main/feixing_freeflight/README.md) |
+| 🛫 云上 · 真实飞行 | 3D 飞行 | 16 公里海岛、三种飞机；自由飞行、穿环竞速、降落挑战，还有广州→深圳、珠海航线。 | **[进入天空 →](https://rivalhw.github.io/games/feixing/)** | [README](https://github.com/rivalhw/games/blob/main/feixing/README.md) |
+| 🎯 前线 · 波次生存 | 第一人称射击 | 九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战打到 1:1 乡村老家。 | **[进入战场 →](https://rivalhw.github.io/games/fps/)** | [README](https://github.com/rivalhw/games/blob/main/fps/README.md) |
+| 🪖 陆战棋 3D · 野战沙场 | 3D 暗棋 | 兵人棋子、铁路与沙袋工事，把暗棋下成一场野战。 | **[进入战场 →](https://rivalhw.github.io/games/junqi3d/)** | [README](https://github.com/rivalhw/games/blob/main/junqi3d/README.md) |
+| ♟️ 中国象棋 · 楚河汉界 | 2D 棋类 | α-β 搜索 AI，三档难度，双人同屏，走法提示和悔棋。 | **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [README](https://github.com/rivalhw/games/blob/main/xiangqi/README.md) |
+| 🎖️ 陆战棋 · 军棋对战 | 2D 暗棋 | 司令、工兵、地雷和炸弹。经典陆战棋，支持人机与双人同屏。 | **[进入棋局 →](https://rivalhw.github.io/games/junqi/)** | [README](https://github.com/rivalhw/games/blob/main/junqi/README.md) |
+| 🔵 中国跳棋 · 星阵跃子 | 棋类 | 搭桥、连跳，率先把十枚棋子送进对面的星形营地。 | **[进入棋局 →](https://rivalhw.github.io/games/tiaoqi/)** | [README](https://github.com/rivalhw/games/blob/main/tiaoqi/README.md) |
+| 🎱 黑八桌球 · 一杆清台 | 桌球 | 拖动台面瞄准，拉力度条击球；清完己方球，再把黑 8 送进袋。 | **[进入球桌 →](https://rivalhw.github.io/games/zhuoqiu/)** | [README](https://github.com/rivalhw/games/blob/main/zhuoqiu/README.md) |
 
 八款都是纯前端页面，在电脑和手机浏览器上都能玩。在线版托管在 GitHub Pages；也可以下载整个仓库离线玩：象棋、陆战棋、跳棋和桌球都是单文件，双击各自的 `index.html` 即可；陆战棋 3D、前线和两款云上飞行需要保留各自目录里的 `vendor/`（前线要保留整个 `fps` 目录；云上 · 真实飞行要保留整个 `feixing` 目录，包括 `route/` 航线数据；云上 · 自由飞行要保留整个 `feixing_freeflight` 目录）。手机通过局域网访问的方法见各游戏的 README。
 

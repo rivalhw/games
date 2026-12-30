@@ -8,7 +8,7 @@
 
 一款打开浏览器就能玩的飞行游戏：一座约 16 公里见方的海岛，三种飞机，外加两条用真实地理数据做的航线——**广州飞深圳**、**广州飞珠海**。不用安装，不用联网。
 
-![滑行到跑道外等待](images/12_29_003.jpg)
+![滑行到跑道外等待](https://rivalhw.github.io/games/feixing/images/12_29_003.jpg)
 
 *广州白云机场：滑到跑道外停住，塔台发来“进跑道等待”*
 
@@ -61,33 +61,33 @@
 
 #### 滑行和起飞
 
-![驾驶舱里滑向跑道](images/12_29_002.jpg)
+![驾驶舱里滑向跑道](https://rivalhw.github.io/games/feixing/images/12_29_002.jpg)
 
 *驾驶舱视角：沿地面引导线滑行，屏幕提示联系广州塔台*
 
-![跑道上获准起飞](images/12_29_004.jpg)
+![跑道上获准起飞](https://rivalhw.github.io/games/feixing/images/12_29_004.jpg)
 
 *对正跑道 20 右，塔台许可起飞*
 
-![起飞滑跑](images/12_29_005.jpg)
+![起飞滑跑](https://rivalhw.github.io/games/feixing/images/12_29_005.jpg)
 
 *加速滑跑：保持直线，到 124 节抬轮*
 
-![离地](images/12_29_006.jpg)
+![离地](https://rivalhw.github.io/games/feixing/images/12_29_006.jpg)
 
 *离地爬升，提示收起落架*
 
 #### 离场和航路
 
-![驾驶舱里爬升](images/12_29_007.jpg)
+![驾驶舱里爬升](https://rivalhw.github.io/games/feixing/images/12_29_007.jpg)
 
 *爬升中换到广州进近*
 
-![飞越广州](images/12_29_008.jpg)
+![飞越广州](https://rivalhw.github.io/games/feixing/images/12_29_008.jpg)
 
 *脚下是广州城区*
 
-![云层附近](images/12_29_009.jpg)
+![云层附近](https://rivalhw.github.io/games/feixing/images/12_29_009.jpg)
 
 *爬到云层附近，按雷达引导飞航向*
 
@@ -95,7 +95,7 @@
 
 最后沿下滑道对准跑道，落地，听指挥滑进机位，看这一班的成绩。没对好可以按 `O` 复飞，重新来一次。
 
-![深圳复飞](images/12_29_010.jpg)
+![深圳复飞](https://rivalhw.github.io/games/feixing/images/12_29_010.jpg)
 
 *深圳宝安：复飞，重新爬升*
 
@@ -103,7 +103,7 @@
 
 ## 三种飞机
 
-![菜单里选机型](images/12_29_001.jpg)
+![菜单里选机型](https://rivalhw.github.io/games/feixing/images/12_29_001.jpg)
 
 *菜单上方选机型，两条真实航线直接列在主菜单上*
 
@@ -216,7 +216,7 @@
 - 海岛的贴图、天空和植物：Poly Haven，CC0
 - 三维引擎：Three.js，MIT
 
-详细说明见 [route/LICENSES.md](route/LICENSES.md)。公开发布前，请先另行确认地图审批方面的规定。
+详细说明见 [route/LICENSES.md](https://github.com/rivalhw/games/blob/main/feixing/route/LICENSES.md)。公开发布前，请先另行确认地图审批方面的规定。
 
 ## 作者与联系方式
 
@@ -236,7 +236,7 @@ A flying game that runs in your browser: an island about 16 km across, three air
 
 > The game itself (menus, prompts, voice) is in Chinese only. Button names are given below in Chinese with a translation.
 
-![Holding short of the runway](images/12_29_003.jpg)
+![Holding short of the runway](https://rivalhw.github.io/games/feixing/images/12_29_003.jpg)
 
 *Guangzhou Baiyun Airport: holding short of the runway as Tower calls “line up and wait”*
 
@@ -291,33 +291,33 @@ Below are shots from one Guangzhou → Shenzhen flight.
 
 #### Taxi and takeoff
 
-![Cockpit, taxiing](images/12_29_002.jpg)
+![Cockpit, taxiing](https://rivalhw.github.io/games/feixing/images/12_29_002.jpg)
 
 *Cockpit view: following the ground guidance line; the prompt says to contact Guangzhou Tower*
 
-![Cleared for takeoff](images/12_29_004.jpg)
+![Cleared for takeoff](https://rivalhw.github.io/games/feixing/images/12_29_004.jpg)
 
 *Lined up on runway 20R, cleared for takeoff*
 
-![Takeoff roll](images/12_29_005.jpg)
+![Takeoff roll](https://rivalhw.github.io/games/feixing/images/12_29_005.jpg)
 
 *Takeoff roll: keep straight, rotate at 124 knots*
 
-![Lift-off](images/12_29_006.jpg)
+![Lift-off](https://rivalhw.github.io/games/feixing/images/12_29_006.jpg)
 
 *Climbing out, with the prompt to raise the landing gear*
 
 #### Departure and en route
 
-![Cockpit, climbing](images/12_29_007.jpg)
+![Cockpit, climbing](https://rivalhw.github.io/games/feixing/images/12_29_007.jpg)
 
 *Climbing, switching to Guangzhou Approach*
 
-![Over Guangzhou](images/12_29_008.jpg)
+![Over Guangzhou](https://rivalhw.github.io/games/feixing/images/12_29_008.jpg)
 
 *Over the city of Guangzhou*
 
-![Among the clouds](images/12_29_009.jpg)
+![Among the clouds](https://rivalhw.github.io/games/feixing/images/12_29_009.jpg)
 
 *Up among the clouds, flying radar vectors*
 
@@ -325,13 +325,13 @@ Below are shots from one Guangzhou → Shenzhen flight.
 
 Follow the glide path to the runway, land, taxi to the stand as directed and see your score. If the approach is poor, press `O` to go around.
 
-![Go-around at Shenzhen](images/12_29_010.jpg)
+![Go-around at Shenzhen](https://rivalhw.github.io/games/feixing/images/12_29_010.jpg)
 
 *Shenzhen Bao'an: going around and climbing away*
 
 ## Three aircraft
 
-![Aircraft selection](images/12_29_001.jpg)
+![Aircraft selection](https://rivalhw.github.io/games/feixing/images/12_29_001.jpg)
 
 *Pick an aircraft at the top of the menu; the two real routes are listed right on the main menu*
 
@@ -444,7 +444,7 @@ If you don't choose, the game steps down a level when the frame rate is too low.
 - Island textures, sky and plants: Poly Haven, CC0
 - 3D engine: Three.js, MIT
 
-See [route/LICENSES.md](route/LICENSES.md) for details. Before publishing, check the regulations on map approval separately.
+See [route/LICENSES.md](https://github.com/rivalhw/games/blob/main/feixing/route/LICENSES.md) for details. Before publishing, check the regulations on map approval separately.
 
 ## Author and contact
 

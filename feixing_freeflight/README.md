@@ -6,11 +6,11 @@
 
 这是《云上》的轻量版，和《云上 · 真实飞行》是两款独立的游戏：这一版没有客机、喷气机和真实航线，只有一架灵活的小飞机，和一整座可以随便飞的海岛。
 
-![云上 · 自由飞行的主菜单](screenshots/menu.png)
+![云上 · 自由飞行的主菜单](https://rivalhw.github.io/games/feixing_freeflight/screenshots/menu.png)
 
 *主菜单：雪山、农田、机场和停在半空的小飞机，游戏场景实时渲染。*
 
-![飞行画面](screenshots/flight.png)
+![飞行画面](https://rivalhw.github.io/games/feixing_freeflight/screenshots/flight.png)
 
 *从空中出发，机尾视角看海湾、雪峰和跑道。*
 
@@ -79,7 +79,7 @@
 | `vendor/assets.js` | 海岛的地表贴图、天空和植物素材（Poly Haven，CC0） |
 | `serve.ps1`、`启动手机服务.bat` | 供手机访问的本机服务（默认 8895） |
 | `screenshots/` | 本说明的配图 |
-| `tests/` | Node / Edge 自动测试，玩游戏用不到，见 [tests/README.md](tests/README.md) |
+| `tests/` | Node / Edge 自动测试，玩游戏用不到，见 [tests/README.md](https://github.com/rivalhw/games/blob/main/feixing_freeflight/tests/README.md) |
 
 ## 素材与许可
 
