@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1a26">
-<title>云上 · 海岛飞行</title>
+<title>云上 · 真实飞行体验</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314305c'/%3E%3Cpath d='M50 14c5 0 7 9 7 18v8l34 19v8l-34-9v17l10 8v6l-17-4-17 4v-6l10-8V58L9 67v-8l34-19v-8c0-9 2-18 7-18z' fill='%23f3efe4'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#f4f1e8;--dim:#c3ccd3;--amb:#ffb54a;--pane:rgba(10,20,30,.62);--line:rgba(255,255,255,.16);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);}
@@ -48,7 +48,7 @@ body.pitsys:not(.touch) #tip{bottom:auto;top:5vh;} body.pitsys:not(.touch) #sub2
 /* —— 面板 —— */
 .scr{position:fixed;inset:0;z-index:20;display:none;touch-action:auto;} .scr.on{display:flex;}
 #menu{background:linear-gradient(90deg,rgba(7,16,26,.80) 0,rgba(7,16,26,.55) 34%,rgba(7,16,26,0) 62%);align-items:center;padding:calc(18px + var(--st)) calc(20px + var(--sr)) calc(18px + var(--sb)) calc(clamp(20px,6vw,92px) + var(--sl));overflow:auto;}
-.mbox{width:min(430px,100%);margin:auto 0;} #menu h1{margin:0;font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-weight:400;font-size:clamp(58px,10vh,92px);letter-spacing:.14em;line-height:1.05;text-shadow:0 4px 30px rgba(0,0,0,.4);} .sub{margin:6px 0 clamp(14px,3.4vh,30px);color:var(--dim);font-size:15px;}
+.mbox{width:min(430px,100%);margin:auto 0;} #menu h1{margin:0;font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-weight:400;font-size:clamp(58px,10vh,92px);letter-spacing:.14em;line-height:1.05;text-shadow:0 4px 30px rgba(0,0,0,.4);} .sub{margin:6px 0 clamp(14px,3.4vh,30px);color:var(--dim);font-size:15px;} .realtag{display:block;font-size:.32em;letter-spacing:.3em;margin-top:.14em;color:var(--amb);} #load .realtag{font-size:.42em;margin-top:.18em;}
 .modes{display:flex;flex-direction:column;} .mode{display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:11px 14px;min-height:58px;color:var(--dim);transition:background .15s,color .15s;} .mode b{display:block;font-size:19px;font-weight:600;color:inherit;} .mode span{font-size:13px;} .mode em{margin-left:auto;font-style:normal;font-size:13px;color:var(--amb);white-space:nowrap;} .mode:hover{color:var(--ink);background:rgba(255,255,255,.06);} .mode.no{opacity:.45;} .mode.no em{color:var(--dim);} .go.no{background:rgba(255,255,255,.16);color:var(--dim);} #tyD{margin:0;flex-basis:100%;font-size:13px;color:var(--dim);} .mode.on{color:var(--ink);border-left-color:var(--amb);background:linear-gradient(90deg,rgba(255,181,74,.17),rgba(255,181,74,0));}
 .row{display:flex;align-items:center;gap:7px;margin-top:13px;flex-wrap:wrap;font-size:14px;} .row>label{width:58px;color:var(--dim);font-size:13.5px;flex:none;} .chip{background:rgba(255,255,255,.09);border:0;border-radius:7px;padding:0 12px;min-height:36px;font-size:14px;color:var(--ink);} .chip:hover{background:rgba(255,255,255,.18);} .chip.on{background:var(--ink);color:#14202c;font-weight:600;} .row.hide{visibility:hidden;}
 .go{margin-top:20px;border:0;border-radius:10px;background:var(--amb);color:#2a1902;font-size:18px;font-weight:700;padding:0 38px;min-height:52px;} .go,.big2{white-space:nowrap;} .go:hover{background:#ffc56e;} .go:active{transform:translateY(1px);} .foot{display:flex;gap:8px;margin-top:14px;align-items:center;} .foot .go{margin:0;}
@@ -96,7 +96,7 @@ body.rt.play.touch :is(#gSpd,#gAlt){display:none;} body.rt.play.touch :is(#toast
 <div id="touch"><div id="stk" class="idle"><i></i></div><div id="tth"><span>油门</span><div id="tthB"></div></div><button class="tb" id="tView">视角</button><div id="tSys"><button class="tb" id="tFu">襟翼收</button><button class="tb" id="tGear">起落架</button><button class="tb" id="tFd">襟翼放</button><button class="tb" id="tSb">减速板</button><button class="tb" id="tRev">反推</button></div><button class="tb" id="rtTk">回答</button><button class="tb" id="tBack">回到环前</button><button class="tb" id="tPause" aria-label="暂停">暂停</button></div>
 <div id="rot">横过来拿，视野更开阔</div>
 <div id="keys"></div>
-<div id="menu" class="scr"><div class="mbox"><h1>云上</h1><p class="sub">一座海岛，两条真实航线</p>
+<div id="menu" class="scr"><div class="mbox"><h1>云上<span class="realtag">真实飞行体验</span></h1><p class="sub">一座海岛，两条真实航线</p>
   <div class="row" id="types" style="margin:0 0 8px" role="radiogroup" aria-label="机型"><label>机型</label><button class="chip" data-y="prop">小飞机</button><button class="chip" data-y="liner">双发客机</button><button class="chip" data-y="jet">喷气机</button><p id="tyD"></p></div>
   <div class="modes" id="modes" role="radiogroup" aria-label="模式">
     <button class="mode on" data-m="free"><div><b>自由飞行</b><span>雪山、峡谷、海岸，想去哪就去哪</span></div></button>
@@ -115,7 +115,7 @@ body.rt.play.touch :is(#gSpd,#gAlt){display:none;} body.rt.play.touch :is(#toast
 <div id="set" class="scr mid" style="z-index:24"><div class="pane"><h2>设置</h2><div class="row"><label>画质</label><button class="chip" data-q="low">流畅</button><button class="chip" data-q="mid">均衡</button><button class="chip" data-q="high">精致</button></div><p class="d" style="margin:8px 0 0">自己选过画质后，就不再自动调整。</p><div class="row"><label>声音</label><button class="chip" id="sSnd">开</button></div><div class="row"><label>俯仰</label><button class="chip" data-i="0">往上推 = 抬头</button><button class="chip" data-i="1">往上推 = 低头</button></div><div class="row"><label>灵敏度</label><input type="range" id="sens" min="0.4" max="2" step="0.1" aria-label="鼠标灵敏度"><span class="num" id="sensT"></span></div><div class="row"><label>客机操作</label><button class="chip" data-r="0">真实</button><button class="chip" data-r="1">简化</button></div><p class="d" style="margin:8px 0 0">真实：松杆保持姿态，襟翼、起落架自己收放。简化：松手回正，收放自动。下次起飞生效。</p><div class="row"><label>滑跑颠簸</label><button class="chip" data-k="1">轻微</button><button class="chip" data-k="0">关闭</button></div><div class="foot"><button class="go" data-close>好了</button></div></div></div>
 <div id="help" class="scr mid" style="z-index:24"><div class="pane"><h2>操作</h2><p class="d">小飞机、喷气机松手就回正。客机的真实操作是松手保持姿态，坡度超过 33 度会自己回来，也不会失控。</p><div class="help" id="helpB"></div><div class="foot"><button class="go" data-close>知道了</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="load" class="scr on"><h1>云上</h1><div id="loadW"><div id="loadB"></div></div><div id="loadT">正在读取素材…</div></div>
+<div id="load" class="scr on"><h1>云上<span class="realtag">真实飞行体验</span></h1><div id="loadW"><div id="loadB"></div></div><div id="loadT">正在读取素材…</div></div>
 <script src="vendor/three.bundle.js"></script>
 <script src="vendor/assets.js"></script>
 <script>
