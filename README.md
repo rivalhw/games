@@ -25,18 +25,20 @@
 
 ## 游戏截图
 
-<p align="center">
-  <a href="https://rivalhw.github.io/games/feixing/"><img src="https://rivalhw.github.io/games/feixing/images/12_29_010.jpg" width="23%" alt="云上：驾驶客机飞过海岸机场"></a>
-  <a href="https://rivalhw.github.io/games/feixing_freeflight/"><img src="https://rivalhw.github.io/games/feixing_freeflight/screenshots/flight.png" width="23%" alt="云上 · 自由飞行：小飞机飞过海岛、雪山和农田"></a>
-  <a href="https://rivalhw.github.io/games/fps/"><img src="https://rivalhw.github.io/games/fps/screenshots/night-street.jpg" width="23%" alt="前线：夜战街区，第一人称持枪迎战来袭的敌兵"></a>
-  <a href="https://rivalhw.github.io/games/junqi3d/"><img src="https://rivalhw.github.io/games/junqi3d/screenshots/battlefield.jpg" width="23%" alt="陆战棋 3D 的野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a>
-</p>
-<p align="center">
-  <a href="https://rivalhw.github.io/games/xiangqi/"><img src="https://rivalhw.github.io/games/assets/xiangqi-board.png" width="23%" alt="中国象棋对局画面"></a>
-  <a href="https://rivalhw.github.io/games/junqi/"><img src="https://rivalhw.github.io/games/assets/junqi-board.png" width="23%" alt="陆战棋对局画面"></a>
-  <a href="https://rivalhw.github.io/games/tiaoqi/"><img src="https://rivalhw.github.io/games/assets/tiaoqi-board.png" width="23%" alt="中国跳棋对局画面"></a>
-  <a href="https://rivalhw.github.io/games/zhuoqiu/"><img src="https://rivalhw.github.io/games/assets/zhuoqiu-table.png" width="23%" alt="黑八桌球对局画面"></a>
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><a href="https://rivalhw.github.io/games/feixing/"><img src="https://rivalhw.github.io/games/feixing/images/12_29_010.jpg" width="200" alt="云上 · 真实飞行：驾驶客机飞过海岸机场"></a><br><sub>云上 · 真实飞行</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/feixing_freeflight/"><img src="https://rivalhw.github.io/games/feixing_freeflight/screenshots/flight.png" width="200" alt="云上 · 自由飞行：小飞机飞过海岛、雪山和农田"></a><br><sub>云上 · 自由飞行</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/fps/"><img src="https://rivalhw.github.io/games/fps/screenshots/night-street.jpg" width="200" alt="前线 · 波次生存：夜战街区，第一人称持枪迎战来袭的敌兵"></a><br><sub>前线 · 波次生存</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/junqi3d/"><img src="https://rivalhw.github.io/games/junqi3d/screenshots/battlefield.jpg" width="200" alt="陆战棋 3D · 野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a><br><sub>陆战棋 3D · 野战沙场</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://rivalhw.github.io/games/xiangqi/"><img src="https://rivalhw.github.io/games/assets/xiangqi-board.png" width="200" alt="中国象棋 · 楚河汉界对局画面"></a><br><sub>中国象棋 · 楚河汉界</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/junqi/"><img src="https://rivalhw.github.io/games/assets/junqi-board.png" width="200" alt="陆战棋 · 军棋对战对局画面"></a><br><sub>陆战棋 · 军棋对战</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/tiaoqi/"><img src="https://rivalhw.github.io/games/assets/tiaoqi-board.png" width="200" alt="中国跳棋 · 星阵跃子对局画面"></a><br><sub>中国跳棋 · 星阵跃子</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/zhuoqiu/"><img src="https://rivalhw.github.io/games/assets/zhuoqiu-table.png" width="200" alt="黑八桌球 · 一杆清台对局画面"></a><br><sub>黑八桌球 · 一杆清台</sub></td>
+  </tr>
+</table>
 
 ## 这个仓库
 
