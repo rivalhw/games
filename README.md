@@ -4,13 +4,13 @@
 
 **用 AI 一起做的浏览器小游戏：打开网页就能玩，不用安装，不用注册。**
 
-🔥 **主推：** [云上 · 自由飞行](https://rivalhw.github.io/games/feixing_freeflight/) · [前线 · 波次生存](https://rivalhw.github.io/games/fps/)
+🔥 **两款大型游戏：** [云上 · 自由飞行](https://rivalhw.github.io/games/feixing_freeflight/) · [前线 · 波次生存](https://rivalhw.github.io/games/fps/)
 
 [🎮 打开游戏大厅](https://rivalhw.github.io/games/)
 
 </div>
 
-## 主推游戏
+## 两款大型游戏
 
 <table align="center">
   <tr>
