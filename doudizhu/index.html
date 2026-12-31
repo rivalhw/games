@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#08251b">
+<title>斗地主</title>
+<meta name="description" content="Dou Dizhu (Fight the Landlord), the classic Chinese card game with two decks: one Landlord against three Peasants, playable offline. 斗地主：两副牌，1 个地主对 3 个农民，单机离线可玩。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238e1f2b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='38' font-weight='700' fill='%23f2d492'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
+<style>
+:root{--gold:#d9b26a;--gold2:#ffe29a;--ink:#f3ead8;--muted:#b9ad95}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  color:var(--ink); font-family:"Microsoft YaHei","Microsoft JhengHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 46%,#1f7a50 0%,#11533a 40%,#082b1e 72%,#04110c 100%);
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none}
+button:disabled{cursor:default}
+#wrap{position:fixed; inset:0}
+#stage{position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; touch-action:none}
+#felt{position:absolute; left:60px; right:60px; top:74px; bottom:40px; border-radius:50%; pointer-events:none;
+  border:2px solid rgba(217,178,106,.28);
+  box-shadow:0 0 0 12px rgba(0,0,0,.14), 0 0 0 14px rgba(217,178,106,.12), inset 0 0 90px rgba(0,0,0,.35)}
+#felt::after{content:"♠  ♥  ♣  ♦"; position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font-size:64px; letter-spacing:.3em; color:rgba(255,226,154,.07); white-space:nowrap}
+.tall #felt{left:16px; right:16px; top:150px; bottom:280px; border-radius:46%/34%}
+.tall #felt::after{font-size:44px}
+/* 本局对手出自哪部书 */
+#felt::before{content:attr(data-book); position:absolute; left:0; right:0; top:calc(50% - 112px); text-align:center; font-size:30px; letter-spacing:.2em; color:rgba(255,226,154,.38); white-space:nowrap}
+.tall #felt::before{top:calc(50% + 90px); font-size:26px}
+
+/* 顶栏 */
+#bar{position:absolute; left:0; right:0; top:0; height:56px; display:flex; align-items:center; gap:18px; padding:0 14px;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2)); border-bottom:1px solid rgba(217,178,106,.25); z-index:600}
+.brand{font-size:22px; font-weight:800; letter-spacing:.08em; white-space:nowrap;
+  background:linear-gradient(180deg,#fff3c4,#d99a2b); -webkit-background-clip:text; background-clip:text; color:transparent}
+#info{display:flex; gap:14px; flex:1; font-size:13px; color:var(--muted); white-space:nowrap}
+#info b{margin-left:5px; font-size:19px; color:var(--gold2); display:inline-block}
+#tools{display:flex; gap:6px; align-items:center}
+#tools button{height:32px; padding:0 10px; border-radius:16px; border:1px solid rgba(217,178,106,.35); font-size:13px; background:rgba(0,0,0,.25); white-space:nowrap}
+#tools button:hover{border-color:var(--gold2); color:var(--gold2)}
+#tools button.on{background:linear-gradient(135deg,#f6d998,#c89440); color:#231704; border-color:#f6d998}
+.lang{display:flex; border:1px solid rgba(217,178,106,.35); border-radius:16px; overflow:hidden; background:rgba(0,0,0,.25)}
+.lang button{height:30px; min-width:36px; font-size:13px; padding:0 8px}
+#tools .lang button{height:30px; border:0; border-radius:0}
+.lang button.on{background:var(--gold2); color:#231704; font-weight:700}
+.tall #bar{height:108px; flex-wrap:wrap; align-content:center; gap:8px 14px}
+.tall #tools{width:100%; justify-content:center}
+
+/* 扑克牌 */
+.card{position:absolute; left:0; top:0; width:100px; height:140px; perspective:700px; pointer-events:none;
+  transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.card.notrans,.card.notrans .in{transition:none}
+.card .in{position:absolute; inset:0; transform-style:preserve-3d; transition:transform .32s}
+.card .f,.card .b{position:absolute; inset:0; border-radius:10px; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  box-shadow:-2px 3px 9px rgba(0,0,0,.42)}
+.card .f svg{display:block; width:100%; height:100%}
+.back,.card .b{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,226,154,.35) 0 16%, transparent 17%),
+    repeating-linear-gradient(45deg, rgba(255,214,128,.2) 0 3px, transparent 3px 11px),
+    repeating-linear-gradient(-45deg, rgba(255,214,128,.2) 0 3px, transparent 3px 11px),
+    linear-gradient(145deg,#a3242f,#4d0b16);
+  border:4px solid #f0d493}
+.card .b{transform:rotateY(180deg); display:flex; align-items:center; justify-content:center}
+.card .b::after{content:"✦"; font-size:36px; color:#ffe29a; text-shadow:0 0 12px rgba(255,210,100,.9)}
+.card.down .in{transform:rotateY(180deg)}
+.card.mine{pointer-events:auto; cursor:pointer}
+.card.mine:hover .f{box-shadow:0 0 0 2px rgba(255,226,154,.8),-2px 3px 9px rgba(0,0,0,.42)}
+.card.sel .f{box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(255,214,110,.75)}
+.card.fresh .f{animation:fresh 1.4s ease-out}
+@keyframes fresh{0%,60%{box-shadow:0 0 0 4px #fff3b0,0 0 30px 8px rgba(255,200,60,.95)}}
+.card.shake .in{animation:nope .35s}
+@keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* 底牌 */
+#bottomBar{position:absolute; width:0; height:0; z-index:40}
+.mini{position:absolute; width:50px; height:70px; margin:-35px 0 0 -25px; border-radius:6px; box-shadow:0 0 14px rgba(255,210,100,.55)}
+.mini.back{border-width:2px}
+.mini svg{display:block; width:100%; height:100%}
+.mini.flip{animation:flipIn .5s backwards}
+@keyframes flipIn{0%{transform:rotateY(90deg) scale(1.6); filter:brightness(2.6)}100%{transform:none; filter:none}}
+.blabel{position:absolute; transform:translateX(-50%); font-size:12px; letter-spacing:.3em; color:var(--gold); white-space:nowrap}
+
+/* 座位 */
+.seat{position:absolute; width:150px; margin:-43px 0 0 -75px; text-align:center; z-index:30; pointer-events:none}
+.av{width:86px; height:86px; margin:0 auto; border-radius:50%; overflow:hidden; border:3px solid rgba(217,178,106,.55); box-shadow:0 6px 16px rgba(0,0,0,.45); background:#123}
+.av svg{display:block; width:100%; height:100%}
+.seat.active .av{border-color:var(--gold2)}
+/* 呼吸光只动透明度和缩放：直接动画 box-shadow 会逐帧重绘，无显卡机器上掉到个位数帧 */
+.seat::before{content:""; position:absolute; left:32px; top:0; width:86px; height:86px; border-radius:50%; opacity:0;
+  box-shadow:0 0 0 6px rgba(255,224,140,.3),0 0 30px 8px rgba(255,220,120,.85)}
+.seat.active::before{animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.4; transform:scale(.97)}to{opacity:1; transform:scale(1.06)}}
+.role{position:absolute; left:50%; top:72px; transform:translateX(-50%); z-index:2; box-shadow:0 2px 6px rgba(0,0,0,.45); padding:1px 9px; border-radius:10px; font-size:14px; font-weight:700; white-space:nowrap; display:none}
+.role.landlord{display:block; background:linear-gradient(135deg,#ffe29a,#e08a1e); color:#3a1d00}
+.role.farmer{display:block; background:linear-gradient(135deg,#bfe7a0,#4f9a46); color:#08240a}
+.nm{margin-top:4px; font-size:18px; font-weight:700; text-shadow:0 1px 3px #000; white-space:nowrap}
+.tag{font-size:14px; color:var(--muted); white-space:nowrap}
+.tag:empty{display:none}
+.cnt{display:inline-flex; align-items:center; gap:6px; margin-top:2px; padding:1px 10px 1px 6px; border-radius:12px; background:rgba(0,0,0,.45); font-size:17px; font-weight:800; color:var(--gold2)}
+.cnt i{width:14px; height:19px; border-radius:2px; border:1px solid #f0d493; background:#8e1f2b; box-shadow:3px -2px 0 -1px #6a1220}
+.cnt.low{background:#a3231b; color:#fff; animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{background:#e0452c}}
+.cnt:empty{display:none}
+/* 自己和对家上下正对：名字与张数放在头像两侧（竖着排会和中间出的牌叠在一起） */
+.seat.mid .nm,.seat.mid .tag,.seat.mid .cnt{position:absolute; margin:0}
+.seat.mid .nm{right:calc(50% + 52px); top:16px}
+.seat.mid .tag{right:calc(50% + 52px); top:44px}
+.seat.mid .cnt{left:calc(50% + 52px); top:30px}
+.seat.mid.me .nm{top:29px}
+.bubble{position:absolute; left:50%; top:34px; transform:translate(-50%,-50%); padding:7px 16px; border-radius:20px; background:#fff8e6; color:#3a2a08; font-weight:800; font-size:17px; white-space:nowrap; box-shadow:0 5px 14px rgba(0,0,0,.4); animation:pop .28s cubic-bezier(.3,1.7,.5,1)}
+.bubble:empty{display:none}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.2); opacity:0}}
+
+/* 操作区 */
+#actions{position:absolute; transform:translate(-50%,-50%); display:flex; gap:14px; z-index:620; white-space:nowrap}
+.act{min-width:108px; height:48px; padding:0 22px; border-radius:24px; font-size:18px; font-weight:800; letter-spacing:.06em;
+  background:linear-gradient(180deg,#4a8fd8,#22559b); box-shadow:0 4px 0 #143766,0 8px 18px rgba(0,0,0,.4); text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.act:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 #143766}
+.act.go{background:linear-gradient(180deg,#ffd45e,#e48a12); color:#3a1c00; text-shadow:none; box-shadow:0 4px 0 #8f4d00,0 8px 18px rgba(0,0,0,.4)}
+.act.tip{background:linear-gradient(180deg,#5fc77a,#24814a); box-shadow:0 4px 0 #125030,0 8px 18px rgba(0,0,0,.4)}
+.act.hot{animation:hot .6s ease-in-out infinite alternate}
+@keyframes hot{to{filter:brightness(1.35); transform:scale(1.07)}}
+.act:disabled{filter:grayscale(1) brightness(.6)}
+#tip{position:absolute; transform:translate(-50%,-50%); padding:8px 20px; border-radius:20px; background:rgba(0,0,0,.72); border:1px solid var(--gold); color:var(--gold2); font-size:16px; z-index:610; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .2s}
+#tip.show{opacity:1}
+
+/* 记牌器 */
+#counter{position:absolute; display:grid; grid-template-columns:repeat(15,1fr); z-index:590; border-radius:8px; overflow:hidden; border:1px solid rgba(217,178,106,.4); background:rgba(0,0,0,.5); text-align:center; font-size:12px; pointer-events:none}
+#counter span{padding:2px 0; color:var(--muted)}
+#counter b{padding:2px 0; font-size:15px; color:var(--gold2); border-top:1px solid rgba(217,178,106,.25)}
+#counter b.zero{color:#666}
+#counter b.full{color:#ff8a6a}
+
+/* 特效层 */
+#fx{position:fixed; inset:0; pointer-events:none; z-index:60}
+#flash{position:fixed; inset:0; pointer-events:none; z-index:55; background:radial-gradient(circle,#fffbe8,#ffcf5c); opacity:0}
+#banner{position:fixed; left:50%; top:42%; z-index:58; pointer-events:none; text-align:center; transform:translate(-50%,-50%); white-space:nowrap}
+#banner div{opacity:0}
+#banner .big{font-size:min(12vw,96px); font-weight:900; letter-spacing:.1em; line-height:1.15;
+  background:linear-gradient(180deg,#fffbe0 10%,#ffcf3f 55%,#e0560c); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 0 #6b1d00) drop-shadow(0 0 24px rgba(255,170,40,.85))}
+#banner .small{font-size:min(5vw,30px); font-weight:800; color:#fff; text-shadow:0 2px 8px #000,0 0 4px #000}
+
+/* 弹层 */
+.ov{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:14px; background:rgba(2,10,7,.82)}
+.ov.hide{display:none}
+.panel{max-width:640px; width:100%; max-height:100%; overflow:auto; padding:24px 26px; border-radius:20px; text-align:center;
+  background:linear-gradient(180deg,#1c1812,#100e0a); border:1px solid rgba(217,178,106,.5); box-shadow:0 24px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,226,154,.18)}
+.panel h1{margin:6px 0; font-size:clamp(36px,8vw,60px); letter-spacing:.1em;
+  background:linear-gradient(180deg,#fff3c4 15%,#e0a63a); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 rgba(90,40,0,.8))}
+/* 英文版只在主菜单注明名字的意思，方便国际玩家认出来 */
+#gloss{display:none}
+html[lang=en] #gloss{display:block; font-size:.42em; letter-spacing:.06em}
+@media (max-height:560px){html[lang=en] #ovMenu .panel{padding-top:14px; padding-bottom:14px} html[lang=en] #ovMenu .mus{margin-top:6px}}
+.panel h2{margin:4px 0 10px; font-size:30px; color:var(--gold2)}
+.panel h3{margin:14px 0 4px; font-size:16px; color:var(--gold)}
+.panel p,.panel li{margin:4px 0; line-height:1.7; font-size:14px; color:#ddd2bb}
+.panel .sub{color:var(--muted); letter-spacing:.14em}
+.panel .left{text-align:left}
+.panel ul{margin:4px 0; padding-left:20px}
+.row{display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:18px}
+.panel .lang{width:max-content; margin:16px auto 0}
+.mus{margin-top:12px; height:32px; padding:0 16px; border-radius:16px; border:1px solid rgba(217,178,106,.35); font-size:13px; color:var(--gold2)}
+.fan{position:relative; height:150px; margin:6px 0 4px}
+.fan i{position:absolute; left:50%; top:8px; width:92px; height:129px; margin-left:-46px; transform-origin:50% 130%; border-radius:9px; box-shadow:0 8px 20px rgba(0,0,0,.6); animation:fanIn .8s cubic-bezier(.2,1.3,.4,1) backwards}
+.fan i svg{display:block; width:100%; height:100%}
+@keyframes fanIn{from{transform:rotate(0) translateY(40px); opacity:0}}
+table{width:100%; border-collapse:collapse; margin-top:12px}
+td{padding:6px 8px; border-bottom:1px solid rgba(217,178,106,.16); font-size:15px; text-align:left; vertical-align:middle}
+td .av{width:40px; height:40px; margin:0; border-width:2px}
+td:first-child{width:56px}
+td.delta{text-align:right; font-size:21px; font-weight:800}
+td.plus{color:#ffd45e}
+td.minus{color:#7fb6ff}
+tr.me td{background:rgba(217,178,106,.09)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <div id="felt"></div>
+    <header id="bar">
+      <div class="brand" data-i18n="title"></div>
+      <div id="info">
+        <span><span data-i18n="base"></span><b id="iBase">-</b></span>
+        <span><span data-i18n="mult"></span><b id="iMult">×1</b></span>
+        <span><span data-i18n="score"></span><b id="iScore">0</b></span>
+      </div>
+      <div id="tools">
+        <div class="lang"><button data-lang="cn">简</button><button data-lang="tw">繁</button><button data-lang="en">EN</button></div>
+        <button id="bSound" data-i18n="sound"></button>
+        <button id="bMusic" data-i18n="music"></button>
+        <button id="bFx" data-i18n="fx"></button>
+        <button id="bCounter" data-i18n="counter"></button>
+        <button id="bAuto" data-i18n="auto"></button>
+        <button id="bRules" data-i18n="rules"></button>
+        <button id="bMenu" data-i18n="menu"></button>
+      </div>
+    </header>
+    <div id="counter"></div>
+    <div id="bottomBar"></div>
+    <div id="seats"></div>
+    <div id="actions"></div>
+    <div id="tip"></div>
+  </div>
+</div>
+<div id="flash"></div>
+<canvas id="fx"></canvas>
+<div id="banner"></div>
+
+<div class="ov" id="ovMenu">
+  <div class="panel">
+    <div class="fan" id="fan"></div>
+    <h1><span data-i18n="title"></span><small id="gloss"> (Fight the Landlord)</small></h1>
+    <p class="sub" data-i18n="sub"></p>
+    <div class="row"><button class="act go" id="bStart" data-i18n="start"></button><button class="act" id="bRules2" data-i18n="rules"></button></div>
+    <div class="lang"><button data-lang="cn">简体</button><button data-lang="tw">繁體</button><button data-lang="en">English</button></div>
+    <button class="mus" id="bMusic2"></button>
+  </div>
+</div>
+<div class="ov hide" id="ovRules">
+  <div class="panel">
+    <h2 data-i18n="rules"></h2>
+    <div class="left" id="rulesBody"></div>
+    <div class="row"><button class="act go" id="bCloseRules" data-i18n="ok"></button></div>
+  </div>
+</div>
+<div class="ov hide" id="ovEnd">
+  <div class="panel">
+    <h2 id="endTitle"></h2>
+    <p class="sub" id="endSub"></p>
+    <table id="endTable"></table>
+    <div class="row"><button class="act go" id="bAgain" data-i18n="again"></button><button class="act" id="bEndMenu" data-i18n="menu"></button></div>
+  </div>
+</div>
+<div class="ov hide" id="ovConfirm">
+  <div class="panel" style="max-width:380px">
+    <p data-i18n="confirmLeave"></p>
+    <div class="row"><button class="act go" id="bYes" data-i18n="yes"></button><button class="act" id="bNo" data-i18n="no"></button></div>
+  </div>
+</div>
+
+<script>
+/*==LOGIC==*/
+// 纯规则与电脑对手，不碰 DOM，可整段抽出在 Node 里跑。
+// 牌：0..107（两副）。点数 3..14(A)、15(2)、16(小王)、17(大王)。
+const rankOf = id => { const k = id % 54; return k < 52 ? 3 + (k >> 2) : (k === 52 ? 16 : 17); };
+const suitOf = id => { const k = id % 54; return k < 52 ? (k & 3) : -1; };
+const sortHand = a => a.sort((x, y) => rankOf(y) - rankOf(x) || suitOf(x) - suitOf(y) || x - y);
+function shuffle(a, rng) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function countRanks(ids) { const c = new Array(18).fill(0); for (const id of ids) c[rankOf(id)]++; return c; }
+function groupRanks(ids) { const by = Array.from({ length: 18 }, () => []); for (const id of ids) by[rankOf(id)].push(id); return by; }
+const removeIds = (hand, ids) => { const s = new Set(ids); return hand.filter(x => !s.has(x)); };
+const isBomb = t => t === 'bomb' || t === 'rocket';
+
+/** 返回这组牌所有合法解释 {type,key,len}；key 为比大小用的点数（顺子类取最大点）。 */
+function classify(ids) {
+  const n = ids.length, out = [];
+  if (!n) return out;
+  const c = countRanks(ids), ranks = [];
+  for (let r = 3; r <= 17; r++) if (c[r]) ranks.push(r);
+  const add = (type, key) => out.push({ type, key, len: n });
+  if (n === 4 && c[16] === 2 && c[17] === 2) { add('rocket', 17); return out; }
+  if (ranks.length === 1) {
+    const r = ranks[0];
+    if (n === 1) add('single', r);
+    else if (n === 2) add('pair', r);
+    else if (n === 3) add('triple', r);
+    else if (r < 16) add('bomb', r);
+    return out;
+  }
+  if (n === 5 && ranks.length === 2) {
+    const [a, b] = ranks;
+    if (c[a] === 3 && c[b] === 2) add('triple2', a);
+    else if (c[b] === 3 && c[a] === 2) add('triple2', b);
+  }
+  const top = ranks[ranks.length - 1];
+  if (top <= 14 && top - ranks[0] === ranks.length - 1) {
+    if (n >= 5 && ranks.length === n) add('straight', top);
+    if (ranks.length >= 3 && ranks.every(r => c[r] === 2)) add('pairs', top);
+    if (ranks.length >= 2 && ranks.every(r => c[r] === 3)) add('plane', top);
+  }
+  if (n >= 10 && n % 5 === 0) {                       // 飞机带对子
+    const m = n / 5;
+    for (let hi = 14; hi - m + 1 >= 3; hi--) {
+      const lo = hi - m + 1;
+      let ok = true;
+      for (let r = 3; r <= 17 && ok; r++) {
+        const rest = c[r] - (r >= lo && r <= hi ? 3 : 0);
+        if (rest < 0 || rest % 2) ok = false;
+      }
+      if (ok) { add('plane2', hi); break; }
+    }
+  }
+  return out;
+}
+function beats(a, b) {
+  if (b.type === 'rocket') return false;
+  if (a.type === 'rocket') return true;
+  if (a.type === 'bomb') return b.type !== 'bomb' || a.len > b.len || (a.len === b.len && a.key > b.key);
+  return a.type === b.type && a.len === b.len && a.key > b.key;
+}
+/** 在要压的牌型 last（null=首出）下，这组牌算什么；不能出返回 null。 */
+function judge(ids, last) {
+  const list = classify(ids);
+  if (!last) return list[0] || null;
+  return list.find(a => beats(a, last)) || null;
+}
+
+// 挑 m 个对子做翅膀：先用现成的对子，从小到大
+function pickPairs(c, m) {
+  const cand = [];
+  for (let r = 3; r <= 17; r++) if (c[r] >= 2) cand.push({ r, cost: (c[r] === 2 ? 0 : c[r] === 3 ? 40 : 80) + r });
+  if (cand.length < m) return null;
+  cand.sort((a, b) => a.cost - b.cost);
+  return cand.slice(0, m).map(x => x.r);
+}
+/** 枚举能出的牌。last 为要压的牌型，null 表示首出。 */
+function genMoves(hand, last) {
+  const by = groupRanks(hand), res = [];
+  const add = ids => { const combo = judge(ids, last); if (combo) res.push({ ids, combo }); };
+  const want = t => !last || last.type === t;
+  const take = (r, k) => by[r].slice(0, k);
+  [['single', 1], ['pair', 2], ['triple', 3]].forEach(([t, k]) => {
+    if (want(t)) for (let r = 3; r <= 17; r++) if (by[r].length >= k) add(take(r, k));
+  });
+  if (want('triple2')) for (let r = 3; r <= 15; r++) {
+    if (by[r].length < 3) continue;
+    const c = by.map(a => a.length); c[r] = 0;
+    const p = pickPairs(c, 1);
+    if (p) add(take(r, 3).concat(take(p[0], 2)));
+  }
+  [['straight', 1, 5], ['pairs', 2, 3], ['plane', 3, 2], ['plane2', 3, 2]].forEach(([t, w, min]) => {
+    if (!want(t)) return;
+    for (let lo = 3; lo <= 14; lo++) {
+      let ids = [];
+      for (let hi = lo; hi <= 14 && by[hi].length >= w; hi++) {
+        ids = ids.concat(take(hi, w));
+        const m = hi - lo + 1;
+        if (m < min) continue;
+        if (t !== 'plane2') add(ids.slice());
+        else {
+          const c = by.map(a => a.length);
+          for (let r = lo; r <= hi; r++) c[r] = 0;
+          const p = pickPairs(c, m);
+          if (p) add(p.reduce((acc, r) => acc.concat(take(r, 2)), ids.slice()));
+        }
+      }
+    }
+  });
+  for (let r = 3; r <= 15; r++) for (let k = 4; k <= by[r].length; k++) add(take(r, k));
+  if (by[16].length === 2 && by[17].length === 2) add(by[16].concat(by[17]));
+  return res;
+}
+
+// ---------- 拆牌：把一手牌拆成尽量少的几手（贪心近似） ----------
+function splitHand(c, order) {
+  const units = [];
+  const U = (type, key, parts) => units.push({ type, key, parts });
+  if (c[16] === 2 && c[17] === 2) { U('rocket', 17, [[16, 2], [17, 2]]); c[16] = c[17] = 0; }
+  for (let r = 3; r <= 15; r++) if (c[r] >= 4) { U('bomb', r, [[r, c[r]]]); c[r] = 0; }
+  const runs = (w, min, type) => {
+    for (let lo = 3; lo <= 14;) {
+      let hi = lo;
+      while (hi <= 14 && c[hi] === w) hi++;
+      if (hi - lo >= min) {
+        const parts = [];
+        for (let r = lo; r < hi; r++) { parts.push([r, w]); c[r] -= w; }
+        U(type, hi - 1, parts);
+      }
+      lo = Math.max(hi, lo + 1);
+    }
+  };
+  const straights = () => {
+    for (;;) {
+      let bl = 0, bh = 0, bs = 1;
+      for (let lo = 3; lo <= 10; lo++) {
+        let single = 0, broke = 0;
+        for (let hi = lo; hi <= 14 && c[hi] > 0; hi++) {
+          if (c[hi] === 1) single++; else broke++;
+          if (hi - lo >= 4) { const s = single - broke * 0.45; if (s > bs) { bs = s; bl = lo; bh = hi; } }
+        }
+      }
+      if (!bl) break;
+      const parts = [];
+      for (let r = bl; r <= bh; r++) { parts.push([r, 1]); c[r]--; }
+      U('straight', bh, parts);
+    }
+  };
+  for (const o of order) o === 'plane' ? runs(3, 2, 'plane') : o === 'pairs' ? runs(2, 3, 'pairs') : straights();
+  const pairs = [];
+  for (let r = 3; r <= 17; r++) {
+    if (c[r] === 3) U('triple', r, [[r, 3]]);
+    else if (c[r] === 2) pairs.push(r);
+    else if (c[r] === 1) U('single', r, [[r, 1]]);
+  }
+  for (const u of units) {                             // 三张、飞机顺手带走对子
+    if (u.type === 'triple' && pairs.length && pairs[0] < 15) { u.parts.push([pairs.shift(), 2]); u.type = 'triple2'; }
+    else if (u.type === 'plane' && pairs.length >= u.parts.length) {
+      const m = u.parts.length;
+      for (let i = 0; i < m; i++) u.parts.push([pairs.shift(), 2]);
+      u.type = 'plane2';
+    }
+  }
+  for (const r of pairs) U('pair', r, [[r, 2]]);
+  let cost = 0;
+  for (const u of units) {
+    if (u.type === 'rocket') cost -= 0.6;
+    else if (u.type === 'bomb') cost -= 0.3;
+    else if (u.type === 'single' || u.type === 'pair') cost += u.key >= 16 ? 0.2 : u.key === 15 ? 0.45 : 1 + (14 - u.key) * 0.025;
+    else cost += 1 + (14 - u.key) * 0.01;
+  }
+  return { units, cost };
+}
+const ORDERS = [['plane', 'pairs', 'straight'], ['plane', 'straight', 'pairs'], ['straight', 'plane', 'pairs']];
+function decompose(hand) {
+  const base = countRanks(hand);
+  let best = null;
+  for (const o of ORDERS) { const d = splitHand(base.slice(), o); if (!best || d.cost < best.cost) best = d; }
+  return best;
+}
+
+// ---------- 电脑对手：只用自己的手牌和公开信息（各家张数、地主、上一手） ----------
+function viewOf(R, seat) {
+  const counts = R.hands.map(h => h.length), enemies = [], mates = [];
+  for (let i = 0; i < 4; i++) if (i !== seat) ((seat === R.landlord) !== (i === R.landlord) ? enemies : mates).push(i);
+  return {
+    hand: R.hands[seat], counts, enemies, mates, last: R.last,
+    enemyMin: Math.min(...enemies.map(i => counts[i])),
+    mateMin: mates.length ? Math.min(...mates.map(i => counts[i])) : 99,
+  };
+}
+function handStrength(hand) {
+  const c = countRanks(hand);
+  let s = c[17] * 3 + c[16] * 2.4 + c[15] * 1.4 + c[14] * 0.5;
+  if (c[16] === 2 && c[17] === 2) s += 5;
+  for (let r = 3; r <= 15; r++) if (c[r] >= 4) s += 3.5 + (c[r] - 4) * 2;
+  return s - (decompose(hand).cost - 10) * 0.6;
+}
+/** 返回 0（不叫）或 1..3（必须高于当前最高分）。 */
+function aiBid(hand, style, best, rng) {
+  const s = handStrength(hand) + (style === 'aggr' ? 1.5 : style === 'steady' ? -0.5 : 0.5) + rng() * 3 - 1.5;
+  const v = s >= 19 ? 3 : s >= 15.5 ? 2 : s >= 12 ? 1 : 0;
+  return v > best ? v : 0;
+}
+function leadOrder(v) {
+  const by = groupRanks(v.hand);
+  const units = decompose(v.hand).units.map(u => ({
+    type: u.type, key: u.key, ids: u.parts.reduce((a, [r, n]) => a.concat(by[r].splice(0, n)), []),
+  }));
+  const hasPlain = units.some(u => !isBomb(u.type));
+  for (const u of units) {
+    let s = u.key - u.ids.length * 1.3;
+    const loose = u.type === 'single' || u.type === 'pair';
+    if (isBomb(u.type)) s += hasPlain ? 60 : 0;
+    if (loose && u.key >= 15) s += 12;
+    if (v.enemyMin === 1 && u.type === 'single') s = 70 - u.key * 2;   // 对手报单：单张最后出、从大出
+    if (v.enemyMin === 2 && u.type === 'pair') s += 30;
+    if (v.mateMin === 1 && v.enemyMin > 1 && u.type === 'single') s = u.key - 40;   // 喂队友
+    u.score = s;
+  }
+  return units.sort((a, b) => a.score - b.score);
+}
+function followList(v) {
+  const base = decompose(v.hand).cost;
+  return genMoves(v.hand, v.last.combo).map(m => {
+    const rest = removeIds(v.hand, m.ids);
+    const after = rest.length ? decompose(rest).cost : -5;
+    const bomb = isBomb(m.combo.type);
+    const delta = after - base;
+    return { ids: m.ids, combo: m.combo, bomb, rest: rest.length, delta, value: delta + m.combo.key * 0.03 + (bomb ? 3 + m.ids.length * 0.2 : 0) };
+  }).sort((a, b) => a.value - b.value);
+}
+/** 电脑出牌：返回要出的牌；null 表示不出。 */
+function aiPlay(R, seat, style, rng) {
+  const v = viewOf(R, seat);
+  if (judge(v.hand, v.last ? v.last.combo : null)) return v.hand.slice();
+  if (!v.last) return leadOrder(v)[0].ids;
+  const list = followList(v);
+  if (!list.length) return null;
+  const who = v.last.seat, key = v.last.combo.key;
+  const norm = list.find(m => !m.bomb), bomb = list.find(m => m.bomb);
+  const nearly = m => decompose(removeIds(v.hand, m.ids)).units.length <= 1;
+  if (v.mates.includes(who)) {                         // 队友出的牌：一般不压
+    if (norm && nearly(norm)) return norm.ids;
+    if (norm && v.counts[who] > 4 && key < 12 && norm.combo.key <= 13 && norm.delta < -0.7) return norm.ids;
+    return null;
+  }
+  const urgent = v.counts[who] <= 5 || v.enemyMin <= 3;
+  if (v.enemyMin === 1 && v.last.combo.type === 'single') {
+    const singles = list.filter(m => m.combo.type === 'single');
+    if (singles.length) return singles.reduce((a, b) => b.combo.key > a.combo.key ? b : a).ids;
+  }
+  const limit = style === 'aggr' ? 1.2 : style === 'steady' ? 0.4 : 0.7;
+  if (norm && (urgent || norm.delta < limit)) return norm.ids;
+  const bombAt = style === 'bomber' ? 14 : style === 'aggr' ? 9 : 6;
+  if (bomb && (urgent || v.counts[who] <= bombAt || nearly(bomb))) return bomb.ids;
+  if (bomb && !norm && style === 'bomber' && rng() < 0.2) return bomb.ids;
+  if (norm && rng() < 0.15) return norm.ids;
+  return null;
+}
+/** 提示列表：首出按拆牌顺序；跟牌时普通牌在前、炸弹在后。 */
+function hintList(R, seat) {
+  const v = viewOf(R, seat);
+  let list;
+  if (!v.last) list = leadOrder(v).map(u => u.ids);
+  else { const l = followList(v); list = l.filter(m => !m.bomb).concat(l.filter(m => m.bomb)).map(m => m.ids); }
+  if (judge(v.hand, v.last ? v.last.combo : null)) list.unshift(v.hand.slice());
+  return list;
+}
+
+// ---------- 一局的状态机 ----------
+function newRound(rng, first) {
+  const deck = shuffle(Array.from({ length: 108 }, (_, i) => i), rng);
+  return {
+    hands: [0, 1, 2, 3].map(i => sortHand(deck.slice(i * 25, i * 25 + 25))), bottom: sortHand(deck.slice(100)),
+    phase: 'bid', landlord: -1, first, turn: first, best: 0, bestSeat: -1, nBid: 0,
+    last: null, passes: 0, bombs: 0, plays: [0, 0, 0, 0], played: [], winner: -1,
+  };
+}
+function applyBid(R, seat, v) {
+  if (R.phase !== 'bid' || R.turn !== seat || (v && (v <= R.best || v > 3))) return false;
+  R.nBid++;
+  if (v) { R.best = v; R.bestSeat = seat; }
+  if (v === 3 || R.nBid === 4) {
+    if (R.bestSeat < 0) { R.phase = 'void'; return true; }
+    R.landlord = R.turn = R.bestSeat;
+    sortHand(R.hands[R.landlord] = R.hands[R.landlord].concat(R.bottom));
+    R.phase = 'play';
+  } else R.turn = (seat + 1) % 4;
+  return true;
+}
+function applyPlay(R, seat, ids) {
+  if (R.phase !== 'play' || R.turn !== seat || new Set(ids).size !== ids.length || !ids.every(x => R.hands[seat].includes(x))) return null;
+  const combo = judge(ids, R.last ? R.last.combo : null);
+  if (!combo) return null;
+  R.hands[seat] = removeIds(R.hands[seat], ids);
+  R.played.push(...ids);
+  R.plays[seat]++;
+  if (isBomb(combo.type)) R.bombs++;
+  R.last = { seat, ids, combo };
+  R.passes = 0;
+  if (!R.hands[seat].length) { R.phase = 'over'; R.winner = seat; }
+  else R.turn = (seat + 1) % 4;
+  return combo;
+}
+function applyPass(R, seat) {
+  if (R.phase !== 'play' || R.turn !== seat || !R.last) return false;
+  R.turn = (seat + 1) % 4;
+  if (++R.passes === 3) { R.last = null; R.passes = 0; }
+  return true;
+}
+function scoreRound(R) {
+  const L = R.landlord, landlordWin = R.winner === L;
+  const spring = landlordWin && R.plays.every((p, i) => i === L || !p);
+  const anti = !landlordWin && R.plays[L] === 1;
+  const mult = Math.pow(2, R.bombs + (spring || anti ? 1 : 0));
+  const unit = R.best * mult;
+  const delta = [0, 1, 2, 3].map(i => (i === L ? (landlordWin ? 3 : -3) : (landlordWin ? -1 : 1)) * unit);
+  return { landlordWin, spring, anti, mult, base: R.best, delta };
+}
+/*==END LOGIC==*/
+
+/* ===================== 多语言 ===================== */
+const I18N = {
+cn: {
+  title:'斗地主', sub:'两副牌 · 一个地主对三个农民', start:'开始游戏', rules:'规则', ok:'知道了', again:'再来一局', menu:'主菜单',
+  music:'音乐', musicOn:'♫ 背景音乐：开', musicOff:'♫ 背景音乐：关',
+  base:'底分', mult:'倍数', score:'积分', sound:'音效', fx:'特效', counter:'记牌器', auto:'托管', yes:'退出本局', no:'继续打', confirmLeave:'本局还没打完，确定回主菜单吗？',
+  play:'出牌', pass:'不出', hint:'提示', noBid:'不叫', bidN:'{n}分', landlord:'地主', farmer:'农民', you:'我',
+  cantBeat:'没有牌能大过上家', pickFirst:'请先选牌', invalid:'不符合出牌规则', notBigger:'大不过上家的牌', yourBid:'请叫分', skip:'点击任意处跳过发牌', bottom:'底牌',
+  redeal:'无人叫地主，重新发牌', isLandlord:'{name} 当地主', spring:'春天', anti:'反春天', win:'胜利！', lose:'惜败', landlordWins:'地主胜', farmerWins:'农民胜',
+  endSub:'底分 {b} × 倍数 {m}',
+  types:{single:'单张',pair:'对子',triple:'三张',triple2:'三带二',straight:'顺子',pairs:'连对',plane:'飞机',plane2:'飞机带翅膀',bomb:'炸弹',rocket:'天王炸'},
+  styles:{steady:'稳健',aggr:'激进',bomber:'爱炸'},
+  joker:['小王','大王'], jk:['小','大'],
+  v:{rank:['三','四','五','六','七','八','九','十','J','Q','K','A','二','小王','大王'], single:'{r}', pair:'对{r}', triple:'三个{r}', triple2:'三带一对', straight:'顺子', pairs:'连对', plane:'飞机', plane2:'飞机带翅膀', bomb:'炸弹！', rocket:'天王炸！', pass:['不要','要不起','过'], noBid:'不叫', bid:'{n}分', last1:'我只剩一张牌啦', last2:'我只剩两张啦', landlord:'这个地主我当了', win:'赢啦！', lose:'下次再来'},
+},
+tw: {
+  title:'鬥地主', sub:'兩副牌 · 一個地主對三個農民', start:'開始遊戲', rules:'規則', ok:'知道了', again:'再來一局', menu:'主選單',
+  music:'音樂', musicOn:'♫ 背景音樂：開', musicOff:'♫ 背景音樂：關',
+  base:'底分', mult:'倍數', score:'積分', sound:'音效', fx:'特效', counter:'記牌器', auto:'託管', yes:'離開本局', no:'繼續打', confirmLeave:'本局還沒打完，確定回主選單嗎？',
+  play:'出牌', pass:'不出', hint:'提示', noBid:'不叫', bidN:'{n}分', landlord:'地主', farmer:'農民', you:'我',
+  cantBeat:'沒有牌能大過上家', pickFirst:'請先選牌', invalid:'不符合出牌規則', notBigger:'大不過上家的牌', yourBid:'請叫分', skip:'點擊任意處跳過發牌', bottom:'底牌',
+  redeal:'無人叫地主，重新發牌', isLandlord:'{name} 當地主', spring:'春天', anti:'反春天', win:'勝利！', lose:'惜敗', landlordWins:'地主勝', farmerWins:'農民勝',
+  endSub:'底分 {b} × 倍數 {m}',
+  types:{single:'單張',pair:'對子',triple:'三張',triple2:'三帶二',straight:'順子',pairs:'連對',plane:'飛機',plane2:'飛機帶翅膀',bomb:'炸彈',rocket:'天王炸'},
+  styles:{steady:'穩健',aggr:'激進',bomber:'愛炸'},
+  joker:['小王','大王'], jk:['小','大'],
+  v:{rank:['三','四','五','六','七','八','九','十','J','Q','K','A','二','小王','大王'], single:'{r}', pair:'對{r}', triple:'三個{r}', triple2:'三帶一對', straight:'順子', pairs:'連對', plane:'飛機', plane2:'飛機帶翅膀', bomb:'炸彈！', rocket:'天王炸！', pass:['不要','要不起','過'], noBid:'不叫', bid:'{n}分', last1:'我只剩一張牌啦', last2:'我只剩兩張啦', landlord:'這個地主我當了', win:'贏啦！', lose:'下次再來'},
+},
+en: {
+  title:'Dou Dizhu', sub:'Two decks · one Landlord against three Peasants', start:'Play', rules:'Rules', ok:'Got it', again:'Next round', menu:'Menu',
+  music:'Music', musicOn:'♫ Music: on', musicOff:'♫ Music: off',
+  base:'Bid', mult:'Multi', score:'Score', sound:'Sound', fx:'Effects', counter:'Counter', auto:'Auto', yes:'Leave', no:'Keep playing', confirmLeave:'This round is not finished. Return to the menu?',
+  play:'Play', pass:'Pass', hint:'Hint', noBid:'No bid', bidN:'Bid {n}', landlord:'Landlord', farmer:'Peasant', you:'You',
+  cantBeat:'Nothing beats that', pickFirst:'Select cards first', invalid:'Not a valid combination', notBigger:'Too small to beat', yourBid:'Your bid', skip:'Click anywhere to skip', bottom:'KITTY',
+  redeal:'No bids. Redealing', isLandlord:'{name}: Landlord', spring:'Spring', anti:'Reverse Spring', win:'You win!', lose:'You lose', landlordWins:'Landlord wins', farmerWins:'Peasants win',
+  endSub:'Bid {b} × multiplier {m}',
+  types:{single:'Single',pair:'Pair',triple:'Triple',triple2:'Full house',straight:'Straight',pairs:'Pair chain',plane:'Airplane',plane2:'Airplane + wings',bomb:'Bomb',rocket:'Rocket'},
+  styles:{steady:'Steady',aggr:'Bold',bomber:'Bomber'},
+  joker:['Small Joker','Big Joker'], jk:['SJ','BJ'],
+  v:{rank:['three','four','five','six','seven','eight','nine','ten','jack','queen','king','ace','two','small joker','big joker'], single:'{r}', pair:'pair of {rs}', triple:'three {rs}', triple2:'full house', straight:'straight', pairs:'pair chain', plane:'airplane', plane2:'airplane with wings', bomb:'Bomb!', rocket:'Rocket!', pass:['pass','I pass','no way'], noBid:'pass', bid:'{n}', last1:'One card left!', last2:'Two cards left!', landlord:"I'm the landlord", win:'We won!', lose:'Next time'},
+},
+};
+// 港式粤语报牌词：繁体界面的录音和粤语语音都用它；键要和 I18N.*.v 一致。录音按整句查找，改了说法要重新生成 voice.js
+const YUE = { rank:['三','四','五','六','七','八','九','十','J','Q','K','A','二','細鬼','大鬼'], single:'{r}', pair:'對{r}', triple:'三條{r}', triple2:'三帶二', straight:'蛇', pairs:'連對', plane:'飛機', plane2:'飛機帶翼', bomb:'炸彈！', rocket:'天王炸！', pass:['唔出','大唔起','過'], noBid:'唔叫', bid:'{n}分', last1:'我淨返一張牌咋', last2:'仲有兩張咋', landlord:'呢個地主我做喇', win:'贏咗喇！', lose:'下次再嚟過' };
+const RULES = {
+cn:`<h3>人数与发牌</h3><p>两副牌共 108 张，4 人各 25 张，留 8 张底牌。1 个地主对 3 个农民。</p>
+<h3>叫分</h3><p>依次叫 1 / 2 / 3 分或不叫，后叫的必须更高；叫 3 分立即当地主。无人叫则重发。地主拿走底牌并先出。</p>
+<h3>牌型</h3><ul><li>单张、对子（两张小王或两张大王才能成对）、三张、三带一对</li><li>顺子 5 张起、连对 3 对起（都不含 2 和王）</li><li>飞机：2 个起的连续三张，可以各带一对</li><li>炸弹：4～8 张同点，张数多者大，张数相同比点数</li><li>天王炸：4 张王，最大</li></ul>
+<h3>胜负与计分</h3><p>任意一家出完，其所在一方获胜。得分 = 底分 × 倍数；每个炸弹或天王炸翻倍，春天、反春天再翻倍。地主按 3 倍结算。</p>
+<h3>操作</h3><p>点牌或按住划过来选牌，右键取消。回车出牌，空格不出，H 提示，Esc 取消选择。</p>`,
+tw:`<h3>人數與發牌</h3><p>兩副牌共 108 張，4 人各 25 張，留 8 張底牌。1 個地主對 3 個農民。</p>
+<h3>叫分</h3><p>依次叫 1 / 2 / 3 分或不叫，後叫的必須更高；叫 3 分立即當地主。無人叫則重發。地主拿走底牌並先出。</p>
+<h3>牌型</h3><ul><li>單張、對子（兩張小王或兩張大王才能成對）、三張、三帶一對</li><li>順子 5 張起、連對 3 對起（都不含 2 和王）</li><li>飛機：2 個起的連續三張，可以各帶一對</li><li>炸彈：4～8 張同點，張數多者大，張數相同比點數</li><li>天王炸：4 張王，最大</li></ul>
+<h3>勝負與計分</h3><p>任意一家出完，其所在一方獲勝。得分 = 底分 × 倍數；每個炸彈或天王炸翻倍，春天、反春天再翻倍。地主按 3 倍結算。</p>
+<h3>操作</h3><p>點牌或按住劃過來選牌，右鍵取消。Enter 出牌，空白鍵不出，H 提示，Esc 取消選擇。</p>`,
+en:`<h3>Deal</h3><p>Two decks, 108 cards. Four players get 25 each; 8 cards form the kitty. One Landlord plays against three Peasants.</p>
+<h3>Bidding</h3><p>Bid 1, 2 or 3, or pass; each bid must be higher than the last. A bid of 3 wins at once. If nobody bids, redeal. The Landlord takes the kitty and leads.</p>
+<h3>Combinations</h3><ul><li>Single, pair (jokers pair only with the same colour), triple, triple + pair</li><li>Straight of 5 or more, pair chain of 3 or more pairs (no 2s or jokers)</li><li>Airplane: 2 or more consecutive triples, optionally with one pair each</li><li>Bomb: 4–8 of a rank; more cards beat fewer, then higher rank</li><li>Rocket: all 4 jokers, unbeatable</li></ul>
+<h3>Scoring</h3><p>The first player out wins for their side. Points = bid × multiplier. Each bomb or rocket doubles it, and so does Spring or Reverse Spring. The Landlord settles at triple.</p>
+<h3>Controls</h3><p>Click or drag across cards to select; right-click clears. Enter plays, Space passes, H hints, Esc clears.</p>`,
+};
+const HTML_LANG = { cn:'zh-CN', tw:'zh-TW', en:'en' };
+function detectLang() {
+  const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  if (/^zh\b.*(TW|HK|MO|Hant)/i.test(l)) return 'tw';
+  return /^zh/i.test(l) ? 'cn' : 'en';
+}
+
+/* ===================== 小工具 ===================== */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+let LANG = store.get('dz_lang', '') || detectLang();
+if (!I18N[LANG]) LANG = 'en';
+const t = (k, p) => {
+  let s = I18N[LANG][k];
+  if (typeof s === 'string' && p) s = s.replace(/\{(\w+)\}/g, (m, x) => p[x]);
+  return s;
+};
+let soundOn = store.get('dz_sound', '1') === '1';
+let musicOn = store.get('dz_music', '1') === '1';
+// 默认开：不跟随系统“减少动态效果”（Windows Server 默认就报减少，跟随它等于看不到特效），特效按钮可关
+let fxOn = store.get('dz_fx', '1') === '1';
+let counterOn = store.get('dz_counter', '1') === '1';
+let score = parseInt(store.get('dz_score', '0'), 10) || 0;
+let SPEED = 1, paused = false, S = null;
+const randInt = n => Math.floor(Math.random() * n);
+function wait(ms) {
+  return new Promise(res => {
+    let left = ms * SPEED;
+    const step = () => {
+      const d = Math.max(0, Math.min(60, left));
+      setTimeout(() => { if (!paused) left -= d; if (left > 0.5) step(); else res(); }, paused ? 60 : d);
+    };
+    step();
+  });
+}
+
+/* ===================== 声音 ===================== */
+const Snd = (() => {
+  let ac = null, master = null, music = null, speech = null, nbuf = null, timer = null, step = 0, nextAt = 0;
+  const MUSIC_VOL = 0.3;
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    // 一离开 running（切后台、来电话；老 Safari 叫 interrupted）就让报牌当场收声。启动时变成 running 不算
+    ac.onstatechange = () => { if (ac.state !== 'running') Voice.hush(); };
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -8; comp.ratio.value = 12;
+    master = ac.createGain(); master.gain.value = 0.6;
+    // 压限器放得过瞬态（几个大音效叠在一起实测峰值过 1.0 会破音），末级再收一点
+    const out = ac.createGain(); out.gain.value = 0.82; out.connect(ac.destination);
+    master.connect(comp); comp.connect(out);
+    music = ac.createGain(); music.gain.value = MUSIC_VOL; music.connect(comp);
+    // 录音报牌的出口：不走音效总线，直接进压限器。0.9 时人声仍明显盖过背景音乐；再大，和炸弹叠在一起会过 1.0 破音
+    speech = ac.createGain(); speech.gain.value = 0.9; speech.connect(comp);
+    nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = nbuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  // out 为真走背景音乐总线，否则走音效总线；两个开关互不影响
+  const bus = out => !ac ? null : out ? (musicOn ? music : null) : (soundOn ? master : null);
+  function env(g, at, a, d, v) {
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+  }
+  function tone({ f, f2, d = 0.2, type = 'sine', v = 0.2, at = 0, a = 0.006, when, out, vib, lp }) {
+    const dst = bus(out);
+    if (!dst) return;
+    const s = when || ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, s);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + d);
+    if (vib) {
+      const l = ac.createOscillator(), lg = ac.createGain();
+      l.frequency.value = vib; lg.gain.value = 22; l.connect(lg); lg.connect(o.detune); l.start(s); l.stop(s + d + 0.03);
+    }
+    env(g, s, a, d, v);
+    if (lp) { const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = lp; o.connect(flt); flt.connect(g); }
+    else o.connect(g);
+    g.connect(dst); o.start(s); o.stop(s + d + 0.03);
+  }
+  function noise({ d = 0.1, v = 0.3, at = 0, type = 'bandpass', f = 2000, f2, q = 1, a = 0.003, when, out }) {
+    const dst = bus(out);
+    if (!dst) return;
+    const s = when || ac.currentTime + at, src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = nbuf; flt.type = type; flt.Q.value = q; flt.frequency.setValueAtTime(f, s);
+    if (f2) flt.frequency.exponentialRampToValueAtTime(f2, s + d);
+    env(g, s, a, d, v); src.connect(flt); flt.connect(g); g.connect(dst);
+    src.start(s, Math.random() * 0.5); src.stop(s + d + 0.03);
+  }
+  // ---------- 锣鼓家什（合成） ----------
+  const at2when = at => ac ? ac.currentTime + at : 0;
+  const drum = (when, v, out) => { tone({ f: 150, f2: 50, d: 0.24, v, when, out }); noise({ d: 0.05, type: 'lowpass', f: 1100, v: v * 0.55, when, out }); };
+  const wood = (when, out) => tone({ f: 1050, f2: 800, d: 0.05, type: 'triangle', v: 0.1, when, out });
+  const cymbal = (when, v, out) => {
+    noise({ d: 0.24, type: 'highpass', f: 6200, v, when, out });
+    for (const f of [3150, 4310, 5620]) tone({ f, d: 0.2, type: 'square', v: v * 0.07, when, out });
+  };
+  const gong = (when, v, small, out) => {          // small=小锣（音往上挑），否则大锣
+    const base = small ? 640 : 185;
+    [1, 1.47, 2.09, 2.56, 3.17].forEach((k, i) => tone({ f: base * k, f2: base * k * (small ? 1.1 : 0.955), d: small ? 0.5 : 2.0 - i * 0.28, v: v / (1 + i * 0.6), when, out }));
+    noise({ d: small ? 0.09 : 0.55, f: small ? 4200 : 1500, q: 0.8, v: v * 0.5, when, out });
+  };
+  const crackers = (at, n) => {                    // 一挂鞭炮
+    for (let i = 0; i < n; i++) noise({ at: at + i * 0.052 + Math.random() * 0.04, d: 0.05, f: 1600 + Math.random() * 4200, q: 0.7, v: 0.2 + Math.random() * 0.28 });
+  };
+  const fill = (at, n, gap) => { for (let i = 0; i < n; i++) drum(at2when(at + i * gap), 0.28 + i * 0.04); };
+  function duck(sec) {                             // 大动静时把音乐压低
+    if (!ac || !soundOn) return;
+    const now = ac.currentTime, p = music.gain;
+    p.cancelScheduledValues(now); p.setValueAtTime(p.value, now);
+    p.linearRampToValueAtTime(0.09, now + 0.06); p.setValueAtTime(0.09, now + sec);
+    p.linearRampToValueAtTime(MUSIC_VOL, now + sec + 0.6);
+  }
+  // ---------- 背景音乐：自编的喜庆小调（五声音阶，1=G），扬琴笛子一遍、唢呐一遍 ----------
+  const EIGHTH = 60 / 136 / 2;
+  const TUNE = ("1' 1' 6 1' 5 - 3 5  6 6 1' 6 5 3 5 -  3 5 6 1' 2' 1' 6 5  3 2 3 5 1 - 1 1 " +
+                "5 6 1' 1' 2' 3' 2' 1'  6 1' 6 5 6 - 5 -  3' 2' 1' 6 5 6 1' 2'  1' 5 6 2' 1' - - -").trim().split(/\s+/);
+  const ROOTS = ['1', '6', '1', '5', '1', '6', '5', '1'];
+  const hz = tok => {
+    let m = 67 + { 1: 0, 2: 2, 3: 4, 5: 7, 6: 9 }[tok[0]];
+    if (tok.endsWith("'")) m += 12;
+    return 440 * Math.pow(2, (m - 69) / 12);
+  };
+  function playStep(i, when) {
+    const p = i % 64, pass = i < 64 ? 0 : 1, bar = p >> 3, s = p & 7, tok = TUNE[p];
+    if (tok !== '-') {
+      let n = 1;
+      while (TUNE[p + n] === '-') n++;
+      const f = hz(tok), d = n * EIGHTH;
+      if (!pass) {
+        tone({ f, d: Math.min(d, 0.4) + 0.08, type: 'triangle', v: 0.22, when, out: 1 });          // 扬琴
+        tone({ f: f * 2, d: 0.1, type: 'square', v: 0.025, when, out: 1 });
+        tone({ f, d: d * 0.96, v: 0.13, a: 0.04, vib: 6, when, out: 1 });                          // 笛子
+      } else {
+        tone({ f, d: d * 0.96, type: 'sawtooth', v: 0.085, a: 0.025, vib: 7, lp: 2600, when, out: 1 }); // 唢呐
+        tone({ f: f * 1.006, d: d * 0.96, type: 'square', v: 0.04, a: 0.025, vib: 7, lp: 2200, when, out: 1 });
+      }
+    }
+    if (!(s & 1)) tone({ f: hz(ROOTS[bar]) / (s % 4 ? 2.67 : 4), d: 0.2, type: 'triangle', v: 0.26, when, out: 1 });
+    if (s === 0 || s === 3 || s === 4 || s === 6) drum(when, s ? 0.2 : 0.34, 1);
+    if (s === 2 || s === 6) cymbal(when, 0.07, 1);
+    if (s & 1) wood(when, 1);
+    if (p === 0 || p === 32) gong(when, 0.16, false, 1);
+    if (p === 31 || p === 63) gong(when, 0.14, true, 1);
+    if (bar === 7 && s >= 4) drum(when + EIGHTH / 2, 0.18, 1);                                     // 段尾加花
+  }
+  function pump() {
+    if (ac.state !== 'running') return;
+    if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
+    while (nextAt < ac.currentTime + 0.25) { playStep(step, nextAt); step = (step + 1) % 128; nextAt += EIGHTH; }
+  }
+  function sync() {
+    const want = musicOn && ac && !document.hidden;
+    if (want && !timer) { nextAt = ac.currentTime + 0.08; timer = setInterval(pump, 60); }
+    else if (!want && timer) { clearInterval(timer); timer = null; }
+  }
+  const coin = at => { tone({ at, f: 1760, d: 0.09, type: 'square', v: 0.045 }); tone({ at: at + 0.055, f: 2349, d: 0.22, type: 'square', v: 0.045 }); };
+  const burst = at => {
+    noise({ at, d: 0.55, type: 'lowpass', f: 4200, f2: 180, v: 0.55 });
+    tone({ at, f: 160, f2: 45, d: 0.4, v: 0.35 });
+    for (let i = 0; i < 9; i++) noise({ at: at + 0.12 + Math.random() * 0.45, d: 0.035, f: 3500 + Math.random() * 4500, v: 0.12 });
+  };
+  return {
+    init, sync, duck,
+    get state() { return { ctx: ac && ac.state, music: !!timer, step }; },
+    // 给录音报牌用。没解锁或没有输出设备时给 null：那时播了没声音，onended 也不会来
+    voiceOut: () => (ac && ac.state === 'running' ? { ac, node: speech } : null),
+    open: () => { gong(at2when(0), 0.3, false); gong(at2when(0.28), 0.22, true); fill(0.45, 4, 0.09); cymbal(at2when(0.85), 0.2); },
+    tick: () => tone({ f: 1500, f2: 900, d: 0.04, type: 'triangle', v: 0.1 }),
+    select: () => tone({ f: 740, f2: 1150, d: 0.07, v: 0.13 }),
+    shuffle: () => { for (let i = 0; i < 34; i++) noise({ at: i * 0.027 + (i > 17 ? 0.12 : 0), d: 0.04, f: 2200 + Math.random() * 2800, v: 0.2, q: 1.4 }); },
+    deal: () => noise({ d: 0.07, f: 4200, f2: 1100, v: 0.17, q: 0.8 }),
+    flip: () => noise({ d: 0.06, type: 'highpass', f: 4500, v: 0.14 }),
+    slap: () => { noise({ d: 0.1, f: 1900, v: 0.5, q: 0.7 }); tone({ f: 190, f2: 55, d: 0.13, v: 0.35 }); },
+    pass: () => tone({ f: 320, f2: 200, d: 0.16, type: 'triangle', v: 0.14 }),
+    bid: n => { for (let i = 0; i <= n; i++) tone({ f: 520 * Math.pow(1.26, i), d: 0.2, type: 'triangle', v: 0.18, at: i * 0.075 }); },
+    crown: () => {
+      [523, 659, 784, 1047].forEach((f, i) => { tone({ f, d: 0.55, type: 'sawtooth', v: 0.07, at: i * 0.11 }); tone({ f: f * 2, d: 0.55, v: 0.06, at: i * 0.11 }); });
+      duck(1.6); fill(0, 5, 0.085); gong(at2when(0.45), 0.34, false); cymbal(at2when(0.45), 0.25); gong(at2when(0.72), 0.2, true);
+    },
+    straight: () => [0, 2, 4, 7, 9, 12, 16, 19].forEach((n, i) => tone({ f: 660 * Math.pow(2, n / 12), d: 0.22, type: 'triangle', v: 0.13, at: i * 0.048 })),
+    plane: () => { noise({ d: 1.4, f: 260, f2: 2600, v: 0.45, q: 2.2, a: 0.65 }); tone({ f: 85, f2: 220, d: 1.3, type: 'sawtooth', v: 0.1, a: 0.55 }); },
+    charge: () => { tone({ f: 110, f2: 950, d: 0.4, type: 'sawtooth', v: 0.12, a: 0.3 }); noise({ d: 0.4, f: 450, f2: 6500, v: 0.16, a: 0.33 }); },
+    boom: () => {
+      noise({ d: 1.4, type: 'lowpass', f: 2800, f2: 60, v: 1 });
+      tone({ f: 135, f2: 26, d: 1.05, v: 0.85 });
+      noise({ d: 0.28, type: 'highpass', f: 2800, v: 0.3 });
+      for (let i = 0; i < 12; i++) noise({ at: 0.15 + Math.random() * 0.7, d: 0.05, f: 1200 + Math.random() * 3200, v: 0.14 });
+      duck(1.3); gong(at2when(0.02), 0.36, false); cymbal(at2when(0.02), 0.3); crackers(0.35, 10);
+    },
+    rocket: () => {
+      noise({ d: 1.05, f: 350, f2: 5200, v: 0.45, q: 1.5, a: 0.45 });
+      tone({ f: 190, f2: 1650, d: 1.0, type: 'sawtooth', v: 0.08, a: 0.55 });
+      [0.95, 1.2, 1.42, 1.7, 1.95].forEach(burst);
+      duck(2.6); gong(at2when(0.95), 0.4, false); crackers(1.1, 26);
+    },
+    alarm: () => [0, 0.17, 0.34].forEach(at => tone({ at, f: 1180, d: 0.11, type: 'square', v: 0.065 })),
+    win: () => {
+      [523, 523, 523, 659, 784, 1047].forEach((f, i) => {
+        const at = [0, 0.14, 0.28, 0.42, 0.62, 0.82][i], d = i === 5 ? 0.95 : 0.17;
+        tone({ at, f, d, type: 'square', v: 0.075 }); tone({ at, f: f / 2, d, type: 'triangle', v: 0.18 });
+      });
+      for (let i = 0; i < 16; i++) coin(1.0 + i * 0.085);
+      duck(3.2); fill(0, 6, 0.07); crackers(0.5, 34);
+      [0.42, 1.05, 1.6, 2.15].forEach((at, i) => { gong(at2when(at), 0.26, i % 2 === 1); drum(at2when(at), 0.5); cymbal(at2when(at), 0.2); });
+    },
+    lose: () => { duck(1.8); [440, 415, 392, 311].forEach((f, i) => tone({ at: i * 0.27, f, f2: f * 0.95, d: 0.45, type: 'triangle', v: 0.2 })); gong(at2when(1.1), 0.18, false); },
+  };
+})();
+
+// 语音报牌：简体、英文用本机自带语音。繁体界面先放 voice.js 里的粤语录音；录音用不上时才用语音合成：
+// 联网时用浏览器的在线粤语语音（Edge、Chrome 有；那时报牌文字会发给微软或 Google）
+const Voice = (() => {
+  const syn = window.speechSynthesis;
+  let voices = [], hk = [], yueDown = false;
+  if (syn) {
+    const load = () => {
+      const all = syn.getVoices();
+      voices = all.filter(v => v.localService);
+      hk = all.filter(v => /^(zh[-_]HK|yue)/i.test(v.lang));
+    };
+    load();
+    syn.addEventListener && syn.addEventListener('voiceschanged', load);
+  }
+  addEventListener('online', () => { yueDown = false; });
+  const PREF = { cn: ['zh-cn', 'zh'], tw: ['zh-tw', 'zh-cn', 'zh'], en: ['en-us', 'en'] };
+  function list() {
+    for (const p of PREF[LANG]) {
+      const m = voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(p));
+      if (m.length) return m;
+    }
+    return [];
+  }
+  // 粤语念着的时候不打断，只排一句（在线语音开口要半秒多，打断了再念下一句要重新连、得两三秒）。录音沿用同样的规矩；录音能用时，偶尔退回的普通话也一样
+  let busy = null, next = null;
+  // 繁体界面现在能用的粤语声音：Edge 自然语音最好，其次别的在线语音（Chrome 的 Google 粤語），再次系统自带的；断网或在线语音出错时只剩系统自带的
+  function cantonese() {
+    if (LANG !== 'tw') return [];
+    const use = hk.filter(v => v.localService || (!yueDown && navigator.onLine !== false));
+    for (const good of [v => !v.localService && /Natural/i.test(v.name), v => !v.localService]) { const m = use.filter(good); if (m.length) return m; }
+    return use;
+  }
+  const yueText = pick => pick(YUE).replace(/^2分/, '兩分');   // “二分”口语说“兩分”
+  // ---------- 粤语录音 ----------
+  // voice.js（生成物，edge-tts）：window.DZ_VOICE = {句子: [三个声音的 base64 MP3]}。只在繁体界面按需插经典脚本，file:// 下也能加载
+  let loading = false;
+  function loadRec() {
+    if (LANG !== 'tw' || window.DZ_VOICE || loading) return;
+    loading = true;
+    const s = document.createElement('script');
+    s.src = 'voice.js';
+    s.onload = () => { loading = false; };
+    s.onerror = () => { loading = false; s.remove(); };   // 没拿到就照旧用语音合成，下次切到繁体再试
+    document.head.appendChild(s);
+  }
+  const clips = new Map(), unusable = new Set(), hung = new Set();   // 解码结果；解不了的（走语音合成）；超时还没返回的
+  // 这一句现在能不能放录音。声音按座位分，和语音合成一样
+  function record(pick, seat) {
+    if (LANG !== 'tw' || !window.DZ_VOICE) return null;
+    const out = Snd.voiceOut();
+    if (!out || hung.size) return null;   // 有解码超时没返回：先全走合成，免得每句都干等 2 秒
+    const text = yueText(pick), takes = window.DZ_VOICE[text];
+    if (!takes) return null;
+    const v = seat % takes.length, id = v + text;
+    return unusable.has(id) ? null : { id, ac: out.ac, data: takes[v] };
+  }
+  // 录音首尾各有一段静音（尾部约 1 秒），只放有声的那一段，少占时间
+  function trim(buf) {
+    const d = buf.getChannelData(0), sr = buf.sampleRate;
+    let a = 0, b = d.length;
+    while (a < b && Math.abs(d[a]) < 0.005) a++;
+    while (b > a && Math.abs(d[b - 1]) < 0.005) b--;
+    const from = Math.max(0, a / sr - 0.02);
+    return { buf, from, dur: Math.min(buf.duration, b / sr + 0.05) - from };
+  }
+  function decode(r) {
+    let p = clips.get(r.id);
+    if (!p) clips.set(r.id, p = new Promise((ok, no) => {
+      const q = r.ac.decodeAudioData(Uint8Array.from(atob(r.data), c => c.charCodeAt(0)).buffer, ok, no);   // 老 Safari 只认回调
+      if (q) q.catch(() => {});
+    }).then(trim));
+    return p;
+  }
+  // 念排着的那句；普通句子过时就不念了。append：接在引擎手上那句后面，不打断它
+  function flush(append) {
+    const n = next; next = null;
+    if (n && soundOn && (n.pri || Date.now() - n.at < 1500)) speak(n.pick, n.seat, n.pri, append);
+  }
+  // 占住 busy。8 秒还没完（引擎不回 onend / onerror 之类）就当它丢了：掐掉，接着念排着的
+  function hold(me) {
+    me.watch = setTimeout(() => { if (busy === me) { halt(); flush(); } }, 8000);
+    return busy = me;
+  }
+  // 放开 busy，返回原来占着它的那句
+  function free() {
+    const b = busy; busy = null;
+    if (b) clearTimeout(b.watch);
+    return b;
+  }
+  // 念完一句，接着念排着的那句
+  function done(me) {
+    if (busy !== me) return;
+    free();
+    flush();
+  }
+  // 这一句换个办法重念；重念不占 busy 的话，排着的直接跟上
+  function retry(me, pick, seat, pri) {
+    if (busy !== me) return;
+    free();
+    speak(pick, seat, pri);
+    if (!busy) flush(true);
+  }
+  // 掐掉正在念的
+  function halt() {
+    const b = free();
+    if (b && b.src) { b.src.onended = null; b.src.stop(); }
+    if (syn) syn.cancel();
+  }
+  // 声音出口停了：在放的录音和排着的句子一起作废，恢复后不补
+  function hush() {
+    next = null;
+    if (busy && busy.rec) halt();
+  }
+  function play(r, pick, seat, pri) {
+    if (syn && (syn.speaking || syn.pending)) syn.cancel();   // 录音刚载好时，别和还没念完的合成语音叠着
+    const me = hold({ rec: true, src: null });
+    // 放不了（解码失败或太慢、AudioContext 停了）：这一句退回语音合成
+    const giveUp = () => retry(me, pick, seat, pri);
+    // 解码迟迟不回来（无头 Firefox 整局测试里出现过一分多钟）：记下来，这次解码返回之前都走合成
+    const late = setTimeout(() => {
+      if (!hung.has(r.id)) { hung.add(r.id); const back = () => hung.delete(r.id); p.then(back, back); }
+      giveUp();
+    }, 2000);
+    const p = decode(r);
+    p.then(c => {
+      clearTimeout(late);
+      if (busy !== me) return;             // 等解码时已经被停掉
+      const out = Snd.voiceOut();
+      if (!out) return giveUp();
+      const src = me.src = out.ac.createBufferSource();
+      src.buffer = c.buf; src.connect(out.node);
+      src.onended = () => done(me);
+      src.start(0, c.from, c.dur);
+    }).catch(() => { clearTimeout(late); unusable.add(r.id); giveUp(); });
+  }
+  // pick 从词条表里取这一句：实际选了哪种声音，就用哪套叫法。pri=1 是炸弹、报单这类要紧的
+  function speak(pick, seat, pri, append) {
+    if (busy && busy.rec && !Snd.voiceOut()) hush();   // 挂起的通知还没到，这一句先来了
+    const r = record(pick, seat), cant = !!r || (!!syn && cantonese().length > 0);
+    // 要排队的：粤语；录音能用时退回的普通话也算（免得被下一段录音掐掉）。没有录音可用时，普通话每句直接交给引擎
+    const wait = cant || (LANG === 'tw' && !!window.DZ_VOICE && !!Snd.voiceOut());
+    if (busy) {
+      if (wait) { if (!next || pri >= next.pri) next = { pick, seat, pri, at: Date.now() }; return; }
+      next = null; halt();
+    }
+    if (r) return play(r, pick, seat, pri);
+    if (!syn) return;
+    const m = cant ? cantonese() : list();
+    if (!m.length) return;
+    const u = new SpeechSynthesisUtterance(cant ? yueText(pick) : pick(I18N[LANG].v));
+    u.voice = m[seat % m.length]; u.lang = u.voice.lang;
+    u.pitch = cant ? 1 : [1.05, 0.85, 1.3, 1.0][seat] || 1;   // 自然语音不变调，变了就生硬
+    u.rate = cant ? 1.1 : 1.12;
+    if (!cant && !append && (syn.speaking || syn.pending)) syn.cancel();
+    if (wait) {
+      const me = hold({ u });
+      u.onend = () => done(me);
+      // 在线语音连不上：这一句改用系统自带的声音，之后不再试在线的，直到网络恢复
+      u.onerror = e => {
+        if (!cant || u.voice.localService || !/network|synthesis|unavailable/.test(e.error)) return done(me);
+        yueDown = true;
+        retry(me, pick, seat, pri);
+      };
+    }
+    syn.speak(u);
+  }
+  return {
+    list, load: loadRec, hush,
+    say(pick, seat, pri) { if (soundOn) speak(pick, seat, pri ? 1 : 0); },
+    stop() { next = null; halt(); },
+  };
+})();
+
+/* ===================== 版面 ===================== */
+const stage = $('#stage');
+let tall = false, W = 1280, H = 720, DY = 0, SC = 1, OX = 0, OY = 0;   // DY：舞台比基准高度（横 720 / 竖 1280）多出的部分
+const scr = (x, y) => [OX + x * SC, OY + y * SC];
+const seatXY = i => (tall ? [[360, 935 + DY], [645, 470 + DY * 0.4], [360, 300 + DY * 0.1], [75, 470 + DY * 0.4]]
+  : [[640, 492 + DY], [1200, 240 + DY * 0.4], [640, 110 + DY * 0.1], [80, 240 + DY * 0.4]])[i];
+const ZONES = () => tall
+  ? [{ x: 360, y: 845 + DY * 0.85, al: 'c' }, { x: 692, y: 705 + DY * 0.5, al: 'r' }, { x: 360, y: 415 + DY * 0.2, al: 'c' }, { x: 28, y: 600 + DY * 0.5, al: 'l' }]
+  : [{ x: 640, y: 402 + DY * 0.85, al: 'c' }, { x: 1090, y: 312 + DY * 0.5, al: 'r' }, { x: 640, y: 222 + DY * 0.2, al: 'c' }, { x: 190, y: 312 + DY * 0.5, al: 'l' }];
+function zonePos(seat, n) {
+  const z = ZONES()[seat], cw = 66, maxW = tall ? 430 : 460;
+  const step = n > 1 ? Math.min(27, (maxW - cw) / (n - 1)) : 0;
+  const total = cw + step * (n - 1);
+  const x0 = (z.al === 'c' ? z.x - total / 2 : z.al === 'l' ? z.x : z.x - total) + cw / 2;
+  return Array.from({ length: n }, (_, i) => [x0 + i * step, z.y]);
+}
+const zoneMid = (seat, n) => { const p = zonePos(seat, Math.max(1, n)); return [(p[0][0] + p[p.length - 1][0]) / 2, p[0][1]]; };
+const bottomPos = i => tall ? [360 - 7 * 27 + i * 54, 196] : [37 + i * 52, 102];
+function handPos(i, n) {
+  if (!tall) {
+    const step = Math.min(46, 1100 / Math.max(1, n - 1));
+    return [640 - step * (n - 1) / 2 + i * step, H - 94];
+  }
+  const rows = n > 17 ? 2 : 1, per = Math.ceil(n / rows), row = Math.floor(i / per);
+  const cnt = row === rows - 1 ? n - per * row : per;
+  const step = Math.min(46, 600 / Math.max(1, per - 1));
+  return [360 - step * (cnt - 1) / 2 + (i - row * per) * step, rows === 2 ? H - 220 + row * 100 : H - 165];
+}
+
+/* ===================== 牌面 ===================== */
+const SUIT = [
+  'M50 4C50 4 8 38 8 62c0 16 12 24 23 24 8 0 14-4 17-9-1 9-4 15-10 19h24c-6-4-9-10-10-19 3 5 9 9 17 9 11 0 23-8 23-24C92 38 50 4 50 4Z',
+  'M50 92S6 62 6 34C6 18 18 8 30 8c8 0 17 6 20 14 3-8 12-14 20-14 12 0 24 10 24 26 0 28-44 58-44 58Z',
+  'M50 6a20 20 0 0 1 16 32 20 20 0 1 1-13 34c1 10 4 18 11 24H36c7-6 10-14 11-24A20 20 0 1 1 34 38 20 20 0 0 1 50 6Z',
+  'M50 3 86 50 50 97 14 50Z',
+];
+const faceCache = {};
+function faceSVG(id) {
+  const r = rankOf(id), s = suitOf(id), key = r + '_' + s;
+  if (faceCache[key]) return faceCache[key];
+  const base = '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><rect x=".75" y=".75" width="98.5" height="138.5" rx="9.5" fill="#fffaf0" stroke="#bfa672" stroke-width="1.5"/>';
+  let body;
+  if (r >= 16) {
+    const col = r === 17 ? '#c8252b' : '#33343d', alt = r === 17 ? '#f0b92e' : '#8d93a6';
+    body = [...'JOKER'].map((ch, i) => `<text x="16" y="${25 + i * 19}" text-anchor="middle" font-size="19" font-weight="900" font-family="Georgia,serif" fill="${col}">${ch}</text>`).join('') +
+      `<path d="M38 92 30 56l19 17 12-30 12 30 19-17-8 36Z" fill="${col}"/><circle cx="30" cy="56" r="5.5" fill="${alt}"/><circle cx="61" cy="43" r="6.5" fill="${alt}"/><circle cx="92" cy="56" r="5.5" fill="${alt}"/><rect x="38" y="95" width="46" height="9" rx="4" fill="${alt}"/><path d="M61 108l4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1Z" fill="${alt}"/>`;
+  } else {
+    const col = (s === 1 || s === 3) ? '#cc2b2b' : '#20212a';
+    const label = r === 15 ? '2' : ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }[r] || String(r));
+    const pip = (x, y, w) => `<path d="${SUIT[s]}" transform="translate(${x} ${y}) scale(${w / 100})" fill="${col}"/>`;
+    body = `<text x="17" y="31" text-anchor="middle" font-size="31" font-weight="700" font-family="Georgia,'Times New Roman',serif" fill="${col}"${label === '10' ? ' textLength="28" lengthAdjust="spacingAndGlyphs"' : ''}>${label}</text>` + pip(8, 36, 19);
+    if (r >= 11 && r <= 13) {
+      body += `<rect x="30" y="38" width="62" height="92" rx="7" fill="${col === '#cc2b2b' ? '#fde6c4' : '#e2e7f7'}" stroke="#c7953d" stroke-width="2"/>` +
+        `<path d="M43 68 40 49l12 9 9-14 9 14 12-9-3 19Z" fill="#e8b442" stroke="#8a6220" stroke-width="1.5"/>` +
+        `<text x="61" y="103" text-anchor="middle" font-size="40" font-weight="700" font-family="Georgia,serif" fill="${col}">${label}</text>` + pip(52, 108, 18);
+    } else if (r === 14) body += pip(28, 48, 62);
+    else if (r === 15) body += `<circle cx="60" cy="86" r="34" fill="none" stroke="#e8b442" stroke-width="3" stroke-dasharray="5 5"/>` + pip(36, 62, 48);
+    else body += pip(34, 62, 52);
+  }
+  return (faceCache[key] = base + body + '</svg>');
+}
+
+/* ===================== 头像（程序生成） ===================== */
+function mulberry(a) {
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let x = Math.imul(a ^ a >>> 15, 1 | a);
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+    return ((x ^ x >>> 14) >>> 0) / 4294967296;
+  };
+}
+function avatarSVG(seed, role, k = {}) {
+  const me = seed === 0, kind = k.kind;            // 主角固定长相；对手的长相跟着人物走（k）
+  const r = mulberry(seed), pick = a => a[Math.floor(r() * a.length)];
+  const bg = me ? ['#ffe58a', '#d8262b'] : pick([['#ffc27d', '#d9542c'], ['#8fd6ff', '#2766c9'], ['#c3f083', '#2f8b45'], ['#e2b3ff', '#6d35b5'], ['#ffdf7a', '#c97d00'], ['#ffa9c2', '#b52f58']]);
+  const skin = me ? '#f7cba4' : kind === 'monkey' ? '#a9672f' : kind === 'pig' ? '#f5b6b0' : k.skin || pick(['#ffdfc4', '#f7cba4', '#eab68c']);
+  const hair = me ? '#2b1b12' : k.hair || (k.old ? '#dfe2e8' : pick(['#2b1b12', '#16161a', '#3a2416']));
+  const shirt = me ? '#c0392b' : pick(['#c0392b', '#2471a3', '#1e8449', '#7d3c98', '#d68910', '#34495e']);
+  const hs = me ? 2 : k.bald || kind ? -1 : k.f ? pick([2, 3]) : k.w ? pick([0, 1]) : pick([0, 3]);
+  const es = me ? 2 : Math.floor(r() * 3), ms = me ? 1 : Math.floor(r() * 3);
+  const line = 'fill="none" stroke="#3a2218" stroke-width="2.6" stroke-linecap="round"';
+  let s = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="${bg[1]}"/><circle cx="34" cy="28" r="56" fill="${bg[0]}" opacity=".55"/>`;
+  if (hs === 2 || (k.f && !me)) s += `<path d="M24 62Q18 28 50 28t26 34l5 26-19-8H38l-19 8Z" fill="${hair}"/>`;
+  if (hs === 3) s += `<circle cx="50" cy="27" r="10" fill="${hair}"/>`;
+  if (k.twin) s += `<g fill="${hair}"><circle cx="29" cy="32" r="10"/><circle cx="71" cy="32" r="10"/></g><path d="M25 40l10-6M75 40l-10-6" stroke="#e23b30" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<path d="M14 100q4-24 36-24t36 24Z" fill="${shirt}"/>`;
+  if (kind === 'pig') s += `<path d="M30 46 12 24l30 8ZM70 46l18-22-30 8Z" fill="${skin}" stroke="#c9746e" stroke-width="2" stroke-linejoin="round"/>`;
+  const ear = kind === 'monkey' ? 9 : 5;
+  s += `<circle cx="26" cy="57" r="${ear}" fill="${skin}"/><circle cx="74" cy="57" r="${ear}" fill="${skin}"/><circle cx="50" cy="55" r="24" fill="${skin}"/>`;
+  if (kind === 'monkey') s += `<path d="M50 46c-6-9-20-6-19 5 1 7 5 8 5 13 0 8 7 13 14 13s14-5 14-13c0-5 4-6 5-13 1-11-13-14-19-5Z" fill="#ffd9a8"/>`;
+  if (hs >= 0) s += [
+    `<path d="M26 53q-1-25 24-24t24 24Q66 39 50 41t-24 12Z"`,
+    `<path d="M26 52l-1-19 11 4 4-13 10 10 12-10 2 13 12-4-3 19Q62 40 50 42t-24 10Z"`,
+    `<path d="M26 56q-4-28 24-28t24 28q-6-15-16-17-8 10-24 7-6 2-8 10Z"`,
+    `<path d="M27 52q0-22 23-22t23 22Q64 38 50 39t-23 13Z"`,
+  ][hs] + ` fill="${hair}"/>`;
+  if (k.b === 3) s += `<path d="M27 57q0 28 23 28t23-28q-7 9-23 9t-23-9Z" fill="${hair}"/>`;
+  if (es === 0) s += `<circle cx="41" cy="55" r="3.2" fill="#2a1a12"/><circle cx="59" cy="55" r="3.2" fill="#2a1a12"/>`;
+  else if (es === 1) s += `<path d="M36 56q5-7 10 0M54 56q5-7 10 0" ${line}/>`;
+  else s += `<circle cx="41" cy="54" r="5.4" fill="#fff"/><circle cx="59" cy="54" r="5.4" fill="#fff"/><circle cx="42" cy="55" r="2.8" fill="#2a1a12"/><circle cx="58" cy="55" r="2.8" fill="#2a1a12"/>`;
+  if (kind === 'pig') s += `<ellipse cx="50" cy="65" rx="13" ry="9" fill="#ee9690" stroke="#b9615c" stroke-width="2"/><g fill="#8d3f3c"><circle cx="45" cy="65" r="2.6"/><circle cx="55" cy="65" r="2.6"/></g><path d="M43 77q7 4 14 0" ${line}/>`;
+  else if (k.b === 3) s += `<path d="M42 70q8 6 16 0" fill="none" stroke="#f0a890" stroke-width="3" stroke-linecap="round"/>`;
+  else s += [`<path d="M41 66q9 8 18 0" ${line}/>`, `<path d="M40 65q10 14 20 0Z" fill="#7a2a28"/><path d="M43 66h14l-2 3H45Z" fill="#fff"/>`, `<path d="M43 69q10 2 15-5" ${line}/>`][ms];
+  if (me || k.f) s += `<circle cx="34" cy="63" r="5" fill="#ff6f7d" opacity=".45"/><circle cx="66" cy="63" r="5" fill="#ff6f7d" opacity=".45"/>`;
+  if (k.b === 1 || k.b === 2) s += `<path d="M50 62q-7-4-13 2 8 4 13 0 5 4 13 0-6-6-13-2Z" fill="${hair}"/>`;
+  if (k.b === 2) s += `<path d="M41 71q9 5 18 0 2 17-9 28-11-11-9-28Z" fill="${hair}"/>`;
+  // 发花：女角色一眼能认出来（位置避开草帽帽檐）
+  if (k.f && !me) s += `<g fill="#ff5f7e"><circle cx="73" cy="44" r="4.5"/><circle cx="79" cy="48" r="4.5"/><circle cx="76" cy="54" r="4.5"/><circle cx="69" cy="53" r="4.5"/><circle cx="67" cy="47" r="4.5"/></g><circle cx="73" cy="49" r="3.2" fill="#ffe066"/>`;
+  if (k.moon) s += `<path d="M44 37q6 9 13 1-2 11-9 9-4-2-4-10Z" fill="#ffe9a8"/>`;
+  if (k.horn) s += `<path d="M31 41Q11 36 13 13q7 17 25 19ZM69 41q20-5 18-28-7 17-25 19Z" fill="#f1e4c3" stroke="#8a7650" stroke-width="2" stroke-linejoin="round"/>`;
+  if (kind === 'monkey') s += `<path d="M29 43q21-14 42 0" fill="none" stroke="#ffcf33" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="35" r="3.6" fill="#ffcf33"/>`;
+  if (role === 'landlord') s += `<path d="M27 37 22 12l17 11L50 5l11 18 17-11-5 25Z" fill="#ffd23f" stroke="#a36400" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="27" r="4" fill="#d9342b"/><circle cx="35" cy="29" r="2.8" fill="#2c7be0"/><circle cx="65" cy="29" r="2.8" fill="#2c7be0"/>`;
+  else if (role === 'farmer') s += `<ellipse cx="50" cy="34" rx="39" ry="9" fill="#d5ac61" stroke="#86642a" stroke-width="1.6"/><path d="M31 33q3-22 19-22t19 22Z" fill="#e8c67d" stroke="#86642a" stroke-width="1.6"/><path d="M32 29q18 5 36 0" fill="none" stroke="#a5392b" stroke-width="4"/>`;
+  return s + '</svg>';
+}
+
+/* ===================== 特效 ===================== */
+const FX = (() => {
+  const cv = $('#fx'), g = cv.getContext('2d');
+  let parts = [], running = false, last = 0, slowUntil = 0, DPR = 1;
+  const sprites = {};
+  function sprite(color) {
+    if (sprites[color]) return sprites[color];
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.22, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    return (sprites[color] = c);
+  }
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = innerWidth * DPR; cv.height = innerHeight * DPR;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  }
+  // 坐标均为舞台逻辑坐标，这里换算成屏幕像素
+  function add(o) {
+    if (!fxOn || parts.length > 2600) return;
+    const [x, y] = scr(o.x, o.y);
+    parts.push({ k: o.k, x, y, vx: (o.vx || 0) * SC, vy: (o.vy || 0) * SC, g: (o.g || 0) * SC, drag: o.drag || 0,
+      size: (o.size || 6) * SC, color: o.color || '#ffd45e', life: o.life || 1, t: -(o.delay || 0), rot: o.rot || 0, vr: o.vr || 0, end: o.end });
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
+  }
+  function draw(p, u) {
+    const a = 1 - u;
+    g.globalCompositeOperation = 'source-over';
+    if (p.k === 'spark') {
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.strokeStyle = p.color; g.lineWidth = p.size * a; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04); g.stroke();
+    } else if (p.k === 'glow') {
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+      const s = p.size * (1 - u * 0.5);
+      g.drawImage(sprite(p.color), p.x - s / 2, p.y - s / 2, s, s);
+    } else if (p.k === 'ring') {
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.strokeStyle = p.color; g.lineWidth = 12 * SC * a + 1;
+      g.beginPath(); g.arc(p.x, p.y, p.size * (1 - a * a * a), 0, 7); g.stroke();
+    } else if (p.k === 'smoke') {
+      g.globalAlpha = 0.42 * a * Math.min(1, u * 6);
+      const s = p.size * (0.5 + u * 1.3);
+      g.drawImage(sprite('rgba(70,52,40,.85)'), p.x - s / 2, p.y - s / 2, s, s);
+    } else {
+      g.globalAlpha = Math.min(1, a * 3);
+      g.translate(p.x, p.y);
+      if (p.k === 'conf') { g.rotate(p.rot); g.scale(1, Math.cos(p.rot * 2.3)); g.fillStyle = p.color; g.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6); }
+      else if (p.k === 'chip') { g.rotate(p.rot); g.fillStyle = '#fff6df'; g.fillRect(-p.size / 2, -p.size * 0.7, p.size, p.size * 1.4); g.fillStyle = p.color; g.fillRect(-p.size * 0.2, -p.size * 0.35, p.size * 0.4, p.size * 0.5); }
+      else if (p.k === 'coin') {
+        const w = Math.max(0.12, Math.abs(Math.cos(p.rot)));
+        g.scale(w, 1); g.fillStyle = '#ffcf33'; g.beginPath(); g.arc(0, 0, p.size, 0, 7); g.fill();
+        g.lineWidth = p.size * 0.18; g.strokeStyle = '#a86a00'; g.stroke();
+        g.beginPath(); g.arc(0, 0, p.size * 0.55, 0, 7); g.stroke();
+        g.fillStyle = '#fff3b8'; g.fillRect(-p.size * 0.12, -p.size * 0.32, p.size * 0.24, p.size * 0.64);
+      } else if (p.k === 'petal') {
+        g.translate(Math.sin(p.rot * 1.4) * p.size * 2, 0); g.rotate(p.rot); g.fillStyle = p.color;
+        g.beginPath(); g.ellipse(0, 0, p.size, p.size * 0.55 * Math.abs(Math.cos(p.rot)) + 1, 0, 0, 7); g.fill();
+      } else if (p.k === 'plane') {
+        const s = p.size / 100;
+        g.scale(s, s); g.fillStyle = '#eef3ff'; g.strokeStyle = '#5a6b8c'; g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(105, 0); g.quadraticCurveTo(95, -13, 68, -12); g.lineTo(18, -12); g.lineTo(-28, -72); g.lineTo(-44, -72); g.lineTo(-18, -12);
+        g.lineTo(-62, -10); g.lineTo(-86, -40); g.lineTo(-98, -40); g.lineTo(-86, 0); g.lineTo(-98, 40); g.lineTo(-86, 40); g.lineTo(-62, 10);
+        g.lineTo(-18, 12); g.lineTo(-44, 72); g.lineTo(-28, 72); g.lineTo(18, 12); g.lineTo(68, 12); g.quadraticCurveTo(95, 13, 105, 0);
+        g.fill(); g.stroke();
+      } else if (p.k === 'rocket') {
+        const s = p.size / 100;
+        g.scale(s, s);
+        g.fillStyle = '#d9342b'; g.beginPath(); g.moveTo(-26, 30); g.lineTo(-52, 70); g.lineTo(-22, 60); g.fill();
+        g.beginPath(); g.moveTo(26, 30); g.lineTo(52, 70); g.lineTo(22, 60); g.fill();
+        g.fillStyle = '#f4f6fb'; g.beginPath(); g.moveTo(0, -90); g.bezierCurveTo(40, -48, 34, 30, 22, 64); g.lineTo(-22, 64); g.bezierCurveTo(-34, 30, -40, -48, 0, -90); g.fill();
+        g.fillStyle = '#d9342b'; g.beginPath(); g.moveTo(0, -90); g.bezierCurveTo(18, -72, 24, -60, 27, -48); g.lineTo(-27, -48); g.bezierCurveTo(-24, -60, -18, -72, 0, -90); g.fill();
+        g.fillStyle = '#4aa8ff'; g.strokeStyle = '#d9a92e'; g.lineWidth = 7; g.beginPath(); g.arc(0, -14, 15, 0, 7); g.fill(); g.stroke();
+      }
+    }
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  function loop(now) {
+    let dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+    if (now < slowUntil) dt *= 0.3;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.t += dt;
+      if (p.t < 0) continue;
+      if (p.t >= p.life) { parts[i] = parts[parts.length - 1]; parts.pop(); if (p.end) p.end(); continue; }
+      p.vy += p.g * dt;
+      if (p.drag) { const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      if (p.k === 'plane' || p.k === 'rocket') trail(p);
+      draw(p, p.t / p.life);
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (parts.length) requestAnimationFrame(loop); else running = false;
+  }
+  // 飞机、火箭的尾焰（这里直接用屏幕坐标）
+  function trail(p) {
+    const rocket = p.k === 'rocket';
+    for (let i = 0; i < 3; i++) {
+      const bx = rocket ? p.x + (Math.random() - 0.5) * 14 * SC : p.x - p.size * 0.9 + (Math.random() - 0.5) * 10 * SC;
+      const by = rocket ? p.y + p.size * 0.7 : p.y + (i - 1) * p.size * 0.34;
+      parts.push({ k: 'glow', x: bx, y: by, vx: rocket ? (Math.random() - 0.5) * 60 * SC : -90 * SC, vy: rocket ? 160 * SC : (Math.random() - 0.5) * 30 * SC,
+        g: 0, drag: 2, size: (rocket ? 44 : 26) * SC * (0.6 + Math.random()), color: ['#ff9a2a', '#ffd45e', '#ff5a2a'][randInt(3)], life: 0.45, t: 0, rot: 0, vr: 0 });
+    }
+  }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const HOT = ['#ffd45e', '#ff8a2a', '#ff4f2a', '#fff3b0'];
+  const PARTY = ['#ff5a5a', '#ffd23f', '#4fd07a', '#4aa8ff', '#d27bff', '#ff8fc4'];
+  function sparks(x, y, n, speed, colors, delay = 0, grav = 420) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 7, v = rand(0.25, 1) * speed;
+      add({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: grav, drag: 2, size: rand(2.5, 6), color: colors[randInt(colors.length)], life: rand(0.45, 1.1), delay });
+    }
+  }
+  function firework(x, y, color, delay) {
+    add({ k: 'glow', x, y, size: 260, color, life: 0.45, delay });
+    sparks(x, y, 80, 520, [color, '#fff3d0'], delay, 260);
+    add({ k: 'ring', x, y, size: 120, color, life: 0.5, delay });
+  }
+  return {
+    add, resize, sparks, firework,
+    clear() { parts = []; slowUntil = 0; },
+    get count() { return parts.length; },
+    impact(x, y, color = '#ffe29a') { add({ k: 'ring', x, y, size: 80, color, life: 0.38 }); sparks(x, y, 16, 300, [color, '#fff'], 0, 200); },
+    trailLine(x0, y0, x1, y1, delay, dur, color) {
+      for (let i = 1; i <= 5; i++) { const u = i / 6; add({ k: 'glow', x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 60, size: 30, color, life: 0.34, delay: delay + dur * u }); }
+    },
+    streak(x0, x1, y) {
+      for (let i = 0; i <= 34; i++) {
+        const u = i / 34, x = x0 - 60 + (x1 - x0 + 120) * u;
+        add({ k: 'glow', x, y: y + Math.sin(u * 9) * 18, size: 80, color: PARTY[i % PARTY.length], life: 0.6, delay: u * 0.45 });
+        sparks(x, y, 3, 170, ['#fff', PARTY[i % PARTY.length]], u * 0.45, 100);
+      }
+    },
+    charge(x, y) {
+      for (let i = 0; i < 90; i++) {
+        const a = Math.random() * 7, d = rand(140, 300), life = rand(0.24, 0.38);
+        add({ k: 'glow', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.cos(a) * d / life, vy: -Math.sin(a) * d / life, size: rand(14, 34), color: HOT[randInt(4)], life });
+      }
+    },
+    boom(x, y) {
+      slowUntil = performance.now() + 520;
+      add({ k: 'glow', x, y, size: 620, color: '#ff8a2a', life: 0.55 });
+      for (let i = 0; i < 3; i++) add({ k: 'ring', x, y, size: 260 + i * 130, color: HOT[i], life: 0.6, delay: i * 0.08 });
+      for (let i = 0; i < 46; i++) { const a = Math.random() * 7, v = rand(40, 330); add({ k: 'glow', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, drag: 3, size: rand(50, 130), color: HOT[randInt(3)], life: rand(0.35, 0.8) }); }
+      for (let i = 0; i < 22; i++) add({ k: 'smoke', x: x + rand(-60, 60), y: y + rand(-30, 30), vx: rand(-80, 80), vy: rand(-120, -20), drag: 1.4, size: rand(80, 160), life: rand(0.9, 1.7), delay: rand(0.05, 0.3) });
+      sparks(x, y, 190, 900, HOT);
+      for (let i = 0; i < 34; i++) { const a = Math.random() * 7, v = rand(250, 700); add({ k: 'chip', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220, g: 1100, size: rand(8, 15), color: Math.random() < 0.5 ? '#cc2b2b' : '#20212a', rot: rand(0, 6), vr: rand(-12, 12), life: rand(0.8, 1.5) }); }
+    },
+    plane(y) {
+      const x0 = -130, x1 = W + 140, life = 1.35;
+      add({ k: 'plane', x: x0, y, vx: (x1 - x0) / life, size: tall ? 90 : 115, life });
+      for (let i = 1; i < 7; i++) firework(W * i / 7, y + 70, PARTY[i % PARTY.length], 0.2 + i * 0.13);
+    },
+    rocket(done) {
+      const life = 0.95, y0 = H + 80, y1 = H * 0.2;
+      add({ k: 'rocket', x: W / 2, y: y0, vy: (y1 - y0) / life, size: tall ? 110 : 120, life, end: done });
+    },
+    crown(x, y) {
+      add({ k: 'glow', x, y, size: 260, color: '#ffd45e', life: 0.8 });
+      add({ k: 'ring', x, y, size: 150, color: '#ffe29a', life: 0.6 });
+      add({ k: 'ring', x, y, size: 240, color: '#ff8a2a', life: 0.8, delay: 0.1 });
+      sparks(x, y, 70, 430, HOT);
+    },
+    win() {
+      for (let i = 0; i < 230; i++) add({ k: 'conf', x: rand(0, W), y: rand(-60, -10), vx: rand(-60, 60), vy: rand(60, 230), g: 130, drag: 0.4, size: rand(10, 18), color: PARTY[randInt(6)], rot: rand(0, 6), vr: rand(-8, 8), life: rand(2.6, 4), delay: rand(0, 1.3) });
+      for (let i = 0; i < 110; i++) add({ k: 'coin', x: rand(0, W), y: -30, vx: rand(-30, 30), vy: rand(80, 260), g: 520, size: rand(10, 18), rot: rand(0, 6), vr: rand(5, 14), life: rand(1.8, 2.8), delay: rand(0, 1.8) });
+      for (let i = 0; i < 6; i++) firework(rand(W * 0.12, W * 0.88), rand(H * 0.14, H * 0.5), PARTY[i], 0.2 + i * 0.3);
+    },
+    petals() {
+      for (let i = 0; i < 150; i++) add({ k: 'petal', x: rand(0, W), y: rand(-80, -10), vx: rand(-20, 70), vy: rand(90, 190), size: rand(6, 12), color: ['#ffb7cf', '#ff8fb1', '#ffd9e6'][randInt(3)], rot: rand(0, 6), vr: rand(-3, 3), life: rand(3.2, 5), delay: rand(0, 1.5) });
+    },
+  };
+})();
+function shake(amp, dur) {
+  if (!fxOn) return;
+  const f = [];
+  for (let i = 0; i < 14; i++) { const k = amp * (1 - i / 14); f.push({ transform: `translate(${(Math.random() - 0.5) * k}px,${(Math.random() - 0.5) * k}px)` }); }
+  f.push({ transform: 'none' });
+  $('#wrap').animate(f, { duration: dur });
+}
+function flash(op) { if (fxOn) $('#flash').animate([{ opacity: op }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); }
+function banner(text, sub, ms = 1100) {
+  const box = $('#banner');
+  box.innerHTML = '';
+  const make = (cls, s) => { const d = document.createElement('div'); d.className = cls; d.textContent = s; box.appendChild(d); return d; };
+  const els = [make('big', text)];
+  if (sub) els.push(make('small', sub));
+  els.forEach(el => el.animate(
+    [{ opacity: 0, transform: fxOn ? 'scale(2.6)' : 'none' }, { opacity: 1, transform: 'scale(.94)', offset: 0.18 }, { opacity: 1, transform: 'scale(1)', offset: 0.78 }, { opacity: 0, transform: fxOn ? 'scale(1.15) translateY(-20px)' : 'none' }],
+    { duration: ms, easing: 'ease-out' }));
+}
+
+/* ===================== 牌元素 ===================== */
+const cardEls = new Map();
+const TF = (x, y, r = 0, s = 1) => `translate(${x - 50}px,${y - 70}px) rotate(${r}deg) scale(${s})`;
+function makeCard(face, down) {
+  const el = document.createElement('div');
+  el.className = 'card notrans' + (down ? ' down' : '');
+  el.innerHTML = `<div class="in"><div class="f">${face}</div><div class="b"></div></div>`;
+  stage.appendChild(el);
+  return el;
+}
+function cardEl(id, down) {
+  let el = cardEls.get(id);
+  if (!el) { el = makeCard(faceSVG(id), down); el.dataset.id = id; cardEls.set(id, el); }
+  return el;
+}
+function place(el, x, y, s = 1, z = 100, instant) {
+  if (instant) el.classList.add('notrans');
+  el.style.transform = TF(x, y, 0, s); el.style.zIndex = z; el._p = [x, y, s];
+  if (instant) { void el.offsetWidth; el.classList.remove('notrans'); }
+}
+// 从 from 飞到元素已经摆好的位置
+function fly(el, from, o) {
+  const [x, y, s] = el._p, [fx, fy] = from, lift = fxOn ? (o.lift === undefined ? 70 : o.lift) : 0, spin = fxOn ? (o.spin || 0) : 0;
+  el.animate([
+    { transform: TF(fx, fy, 0, o.s0 || s) },
+    { transform: TF((fx + x) / 2, (fy + y) / 2 - lift, spin / 2, (o.sm || s * 1.12)), offset: 0.5 },
+    { transform: TF(x, y, spin, s) },
+  ], { duration: o.dur * SPEED, delay: (o.delay || 0) * SPEED, easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'backwards' });
+}
+function dropCard(id) { const el = cardEls.get(id); if (el) { el.remove(); cardEls.delete(id); } }
+function clearCards() { cardEls.clear(); stage.querySelectorAll('.card').forEach(e => e.remove()); }
+
+/* ===================== 渲染 ===================== */
+const seatEls = [];
+for (let i = 0; i < 4; i++) {
+  const d = document.createElement('div');
+  d.className = 'seat' + (i === 0 ? ' mid me' : i === 2 ? ' mid' : '');
+  d.innerHTML = '<div class="av"></div><div class="role"></div><div class="nm"></div><div class="tag"></div><div class="cnt"></div><div class="bubble"></div>';
+  $('#seats').appendChild(d);
+  seatEls.push(d);
+}
+/* 对手取自文学作品，一局三人同出一部。条目：[简体名, 繁体名, 长相] / [英文名, 长相]
+   长相：f 女 · b 胡须(1 八字 2 长髯 3 络腮) · skin / hair 颜色 · old 白发 · bald 光头 · twin 双髻 · horn 牛角 · moon 额上月牙 · kind 猴 / 猪 */
+const BOOKS_ZH = [
+  ['西游记', '西遊記', [['孙悟空','孫悟空',{kind:'monkey'}], ['猪八戒','豬八戒',{kind:'pig'}], ['沙和尚','沙和尚',{bald:1,b:3,skin:'#b98a6a'}], ['唐僧','唐僧',{bald:1}], ['红孩儿','紅孩兒',{twin:1,skin:'#ffd2bd'}], ['铁扇公主','鐵扇公主',{f:1}], ['牛魔王','牛魔王',{horn:1,b:3,skin:'#9a6e52'}], ['女儿国王','女兒國王',{f:1}]]],
+  ['三国演义', '三國演義', [['刘备','劉備',{b:1}], ['关羽','關羽',{b:2,skin:'#d4735a'}], ['张飞','張飛',{b:3,skin:'#8f6248'}], ['诸葛亮','諸葛亮',{b:2}], ['曹操','曹操',{b:2}], ['赵云','趙雲',{}], ['吕布','呂布',{}], ['周瑜','周瑜',{}], ['黄忠','黃忠',{b:2,old:1}], ['貂蝉','貂蟬',{f:1}], ['孙尚香','孫尚香',{f:1}]]],
+  ['水浒传', '水滸傳', [['宋江','宋江',{b:1,skin:'#c99068'}], ['武松','武松',{}], ['鲁智深','魯智深',{bald:1,b:3}], ['李逵','李逵',{b:3,skin:'#86593f'}], ['林冲','林沖',{b:1}], ['燕青','燕青',{}], ['吴用','吳用',{b:2}], ['扈三娘','扈三娘',{f:1}], ['孙二娘','孫二娘',{f:1}]]],
+  ['红楼梦', '紅樓夢', [['贾宝玉','賈寶玉',{}], ['林黛玉','林黛玉',{f:1,skin:'#ffdfc4'}], ['薛宝钗','薛寶釵',{f:1}], ['王熙凤','王熙鳳',{f:1}], ['史湘云','史湘雲',{f:1}], ['贾探春','賈探春',{f:1}], ['刘姥姥','劉姥姥',{f:1,old:1}]]],
+  ['封神演义', '封神演義', [['哪吒','哪吒',{twin:1}], ['姜子牙','姜子牙',{b:2,old:1}], ['杨戬','楊戩',{}], ['黄飞虎','黃飛虎',{b:3}], ['土行孙','土行孫',{b:1,skin:'#c99068'}], ['雷震子','雷震子',{skin:'#8fb7c9',hair:'#b03a2e'}], ['妲己','妲己',{f:1}], ['邓婵玉','鄧嬋玉',{f:1}]]],
+  ['东周列国志', '東周列國志', [['管仲','管仲',{b:2}], ['齐桓公','齊桓公',{b:1}], ['伍子胥','伍子胥',{b:2,old:1}], ['孙膑','孫臏',{b:1}], ['范蠡','范蠡',{}], ['蔺相如','藺相如',{b:1}], ['荆轲','荊軻',{}], ['西施','西施',{f:1}]]],
+  ['隋唐演义', '隋唐演義', [['秦琼','秦瓊',{b:2}], ['程咬金','程咬金',{b:3}], ['尉迟恭','尉遲恭',{b:3,skin:'#7a5038'}], ['罗成','羅成',{}], ['单雄信','單雄信',{b:1,hair:'#8a3a22'}], ['李元霸','李元霸',{}], ['红拂女','紅拂女',{f:1}], ['窦线娘','竇線娘',{f:1}]]],
+  ['说岳全传', '說岳全傳', [['岳飞','岳飛',{b:1}], ['岳云','岳雲',{}], ['牛皋','牛皋',{b:3,skin:'#8f6248'}], ['杨再兴','楊再興',{}], ['高宠','高寵',{}], ['韩世忠','韓世忠',{b:2}], ['陆文龙','陸文龍',{twin:1}], ['梁红玉','梁紅玉',{f:1}]]],
+  ['杨家将', '楊家將', [['佘太君','佘太君',{f:1,old:1}], ['穆桂英','穆桂英',{f:1}], ['杨排风','楊排風',{f:1}], ['杨六郎','楊六郎',{b:1}], ['杨宗保','楊宗保',{}], ['孟良','孟良',{b:3,hair:'#b03a2e'}], ['焦赞','焦贊',{b:3,skin:'#8f6248'}], ['寇准','寇準',{b:2}]]],
+  ['聊斋志异', '聊齋誌異', [['聂小倩','聶小倩',{f:1,skin:'#ffdfc4'}], ['宁采臣','寧采臣',{}], ['燕赤霞','燕赤霞',{b:3}], ['婴宁','嬰寧',{f:1}], ['小翠','小翠',{f:1}], ['辛十四娘','辛十四娘',{f:1}], ['王子服','王子服',{}]]],
+  ['三侠五义', '三俠五義', [['包拯','包拯',{b:2,skin:'#5a3f34',moon:1}], ['展昭','展昭',{}], ['白玉堂','白玉堂',{}], ['公孙策','公孫策',{b:2}], ['欧阳春','歐陽春',{b:3,hair:'#5a2a5a'}], ['蒋平','蔣平',{b:1}], ['丁月华','丁月華',{f:1}]]],
+];
+const BOOKS_EN = [
+  ['Sherlock Holmes', [['Holmes',{}], ['Watson',{b:1,hair:'#7a4a22'}], ['Moriarty',{old:1}], ['Lestrade',{b:1}], ['Irene Adler',{f:1,hair:'#7a3a1e'}], ['Mrs Hudson',{f:1,old:1}]]],
+  ['Pride and Prejudice', [['Elizabeth',{f:1,hair:'#5a3a22'}], ['Jane',{f:1,hair:'#d9a84e'}], ['Lydia',{f:1,hair:'#8a5a2b'}], ['Mr Darcy',{}], ['Mr Bingley',{hair:'#b8742e'}], ['Wickham',{hair:'#5a3a22'}], ['Mr Bennet',{old:1}]]],
+  ['Alice in Wonderland', [['Alice',{f:1,hair:'#e8bd52'}], ['Mad Hatter',{hair:'#c4581f'}], ['Red Queen',{f:1,hair:'#a3271c'}], ['Duchess',{f:1,old:1}], ['Red King',{b:3,old:1}], ['The Knave',{b:1}]]],
+  ['The Three Musketeers', [["d'Artagnan",{b:1}], ['Athos',{b:2}], ['Porthos',{b:3,hair:'#5a3a22'}], ['Aramis',{b:1,hair:'#7a4a22'}], ['Milady',{f:1,hair:'#d9a84e'}], ['Constance',{f:1,hair:'#8a5a2b'}]]],
+  ['Robin Hood', [['Robin Hood',{b:1,hair:'#8a5a2b'}], ['Little John',{b:3,hair:'#5a3a22'}], ['Friar Tuck',{bald:1}], ['Will Scarlet',{hair:'#b0532a'}], ['Maid Marian',{f:1,hair:'#7a3a1e'}]]],
+  ['King Arthur', [['Arthur',{b:3,hair:'#b8742e'}], ['Merlin',{b:2,old:1}], ['Lancelot',{}], ['Gawain',{b:1,hair:'#b0532a'}], ['Guinevere',{f:1,hair:'#e8bd52'}], ['Morgan',{f:1,hair:'#16161a'}]]],
+  ['Romeo and Juliet', [['Romeo',{hair:'#5a3a22'}], ['Juliet',{f:1,hair:'#7a3a1e'}], ['Mercutio',{b:1}], ['Tybalt',{}], ['Benvolio',{hair:'#8a5a2b'}], ['The Nurse',{f:1,old:1}]]],
+  ['Treasure Island', [['Jim Hawkins',{hair:'#8a5a2b'}], ['Long John',{b:3}], ['Billy Bones',{b:1,skin:'#cf9a72'}], ['Ben Gunn',{b:2,hair:'#8a5a2b'}], ['Dr Livesey',{old:1}], ['Trelawney',{b:1,old:1}]]],
+];
+const who = p => LANG === 'en' ? BOOKS_EN[p.en[0]][1][p.en[1]] : BOOKS_ZH[p.zh[0]][2][p.zh[1]];
+const seatName = i => i === 0 ? t('you') : who(S.seats[i])[LANG === 'tw' ? 1 : 0];
+const seatAvatar = (i, role) => {
+  const p = S.seats[i];
+  return avatarSVG(p.seed, role, i === 0 ? {} : { ...who(p).at(-1), w: LANG === 'en' });
+};
+const bookTitle = () => { const p = S.seats[1]; return LANG === 'en' ? BOOKS_EN[p.en[0]][0] : '《' + BOOKS_ZH[p.zh[0]][LANG === 'tw' ? 1 : 0] + '》'; };
+function renderSeat(i) {
+  const el = seatEls[i], q = s => el.querySelector(s);
+  el.style.display = S ? '' : 'none';
+  if (!S) { $('#felt').dataset.book = ''; return; }
+  const R = S.R, p = S.seats[i], role = S.roles ? (i === R.landlord ? 'landlord' : 'farmer') : '';
+  const key = p.seed + role + (LANG === 'en');
+  if (el._av !== key) { q('.av').innerHTML = seatAvatar(i, role); el._av = key; }
+  if (i === 1) $('#felt').dataset.book = bookTitle();
+  q('.role').className = 'role ' + role;
+  q('.role').textContent = role ? t(role) : '';
+  q('.nm').textContent = seatName(i);
+  q('.tag').textContent = i === 0 ? '' : I18N[LANG].styles[p.style];
+  const n = S.shown ? S.shown[i] : R.hands[i].length;
+  q('.cnt').innerHTML = `<i></i>${n}`;
+  q('.cnt').classList.toggle('low', !S.shown && R.phase === 'play' && n > 0 && n <= 2);
+  el.classList.toggle('active', S.active === i);
+}
+function bubbleText(b) {
+  if (!b) return '';
+  return b.k === 'bid' ? t('bidN', { n: b.n }) : t(b.k);
+}
+function setBubble(i, b) {
+  if (!S) return;
+  S.bubbles[i] = b;
+  const el = seatEls[i].querySelector('.bubble');
+  el.textContent = '';
+  void el.offsetWidth;
+  el.textContent = bubbleText(b);
+}
+function setActive(i) { S.active = i; for (let k = 0; k < 4; k++) renderSeat(k); }
+function renderInfo(bump) {
+  const R = S && S.R;
+  $('#iBase').textContent = R && R.best ? R.best : '-';
+  $('#iMult').textContent = '×' + (R ? Math.pow(2, R.bombs) : 1);
+  $('#iScore').textContent = score;
+  if (bump) $('#iMult').animate([{ transform: 'scale(2.2)', color: '#fff' }, { transform: 'scale(1)' }], { duration: 600, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+}
+function renderCounter() {
+  const box = $('#counter');
+  const show = counterOn && S && (S.R.phase === 'bid' || S.R.phase === 'play') && S.phase !== 'deal';
+  box.style.display = show ? '' : 'none';
+  if (!show) return;
+  const out = countRanks(S.R.played.concat(S.R.hands[0]));
+  const names = { 17: I18N[LANG].jk[1], 16: I18N[LANG].jk[0], 15: '2', 14: 'A', 13: 'K', 12: 'Q', 11: 'J' };
+  let head = '', body = '';
+  for (let r = 17; r >= 3; r--) {
+    const total = r >= 16 ? 2 : 8, left = total - out[r];
+    head += `<span>${names[r] || r}</span>`;
+    body += `<b class="${left === 0 ? 'zero' : left === total ? 'full' : ''}">${left}</b>`;
+  }
+  box.innerHTML = head + body;
+}
+function renderBottom(mode, animate) {
+  const box = $('#bottomBar');
+  box.innerHTML = '';
+  if (!S || !mode) return;
+  S.bottomMode = mode;
+  S.R.bottom.forEach((id, i) => {
+    const d = document.createElement('div'), [x, y] = bottomPos(i);
+    d.className = 'mini' + (mode === 'back' ? ' back' : '') + (animate ? ' flip' : '');
+    d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.animationDelay = (i * 0.07) + 's';
+    if (mode === 'face') d.innerHTML = faceSVG(id);
+    box.appendChild(d);
+  });
+  const l = document.createElement('div');
+  l.className = 'blabel'; l.textContent = t('bottom');
+  l.style.left = (bottomPos(0)[0] + bottomPos(7)[0]) / 2 + 'px'; l.style.top = (bottomPos(0)[1] + 40) + 'px';
+  box.appendChild(l);
+}
+function layoutHand() {
+  if (!S) return;
+  const hand = S.R.hands[0], n = hand.length;
+  hand.forEach((id, i) => {
+    const el = cardEl(id), [x, y] = handPos(i, n), sel = S.sel.has(id);
+    el.classList.add('mine'); el.classList.remove('down'); el.classList.toggle('sel', sel);
+    place(el, x, y - (sel ? 28 : 0), 1, 100 + i);
+    if (el.classList.contains('notrans')) { void el.offsetWidth; el.classList.remove('notrans'); }
+  });
+}
+function layoutZone(seat) {
+  const ids = S.zones[seat];
+  const pos = zonePos(seat, ids.length);
+  ids.forEach((id, i) => place(cardEl(id), pos[i][0], pos[i][1], 0.66, 30 + i + seat));
+}
+function clearZone(seat) { S.zones[seat].forEach(dropCard); S.zones[seat] = []; }
+function showTip(key, ms) {
+  const el = $('#tip');
+  el.textContent = t(key); el.classList.add('show'); el._key = key;
+  clearTimeout(el._t);
+  if (ms) el._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+function hideTip() { const el = $('#tip'); clearTimeout(el._t); el.classList.remove('show'); }
+function renderActions() {
+  const box = $('#actions');
+  box.innerHTML = '';
+  if (!S || !S.ask) return;
+  const add = (label, cls, fn, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'act ' + cls; b.textContent = label; b.disabled = !!disabled;
+    b.onclick = () => { b.blur(); fn(); };
+    box.appendChild(b);
+  };
+  if (S.ask.kind === 'bid') {
+    add(t('noBid'), '', () => answer(0));
+    for (let v = 1; v <= 3; v++) add(t('bidN', { n: v }), 'go', () => answer(v), v <= S.R.best);
+  } else {
+    const stuck = S.R.last && !S.ask.hints.length;
+    add(t('pass'), stuck ? 'go hot' : '', doPass, !S.R.last);
+    if (!stuck) { add(t('hint'), 'tip', doHint); add(t('play'), 'go', doPlay); }
+  }
+}
+function renderAll() {
+  if (!S) return;
+  for (let i = 0; i < 4; i++) { renderSeat(i); setBubble(i, S.bubbles[i]); }
+  renderActions(); renderCounter(); renderInfo();
+  if (S.bottomMode) renderBottom(S.bottomMode);
+}
+function applyLang(lang) {
+  LANG = lang;
+  Voice.load();                                    // 繁体界面才载粤语录音
+  document.documentElement.lang = HTML_LANG[lang];
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  $('#rulesBody').innerHTML = RULES[lang];
+  renderMusic();
+  if ($('#tip').classList.contains('show')) $('#tip').textContent = t($('#tip')._key);
+  renderAll(); renderInfo();
+  if (S && S.result) renderEnd();
+}
+function renderMusic() {
+  $('#bMusic').classList.toggle('on', musicOn);
+  $('#bMusic2').textContent = t(musicOn ? 'musicOn' : 'musicOff');
+}
+function toggleMusic() {
+  musicOn = !musicOn;
+  store.set('dz_music', musicOn ? '1' : '0');
+  Snd.init(); Snd.sync(); renderMusic();
+}
+function fit() {
+  const vw = innerWidth, vh = innerHeight;
+  tall = vw / vh < 0.95; W = tall ? 720 : 1280;
+  H = Math.round(tall ? Math.min(1560, Math.max(1280, 720 * vh / vw)) : Math.min(960, Math.max(720, 1280 * vh / vw)));
+  DY = H - (tall ? 1280 : 720);
+  SC = Math.min(vw / W, vh / H); OX = (vw - W * SC) / 2; OY = (vh - H * SC) / 2;
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  stage.style.transform = `translate(${OX}px,${OY}px) scale(${SC})`;
+  stage.classList.toggle('tall', tall);
+  FX.resize(); FX.clear();
+  seatEls.forEach((el, i) => { const [x, y] = seatXY(i); el.style.left = x + 'px'; el.style.top = y + 'px'; });
+  const put = (sel, x, y) => { const e = $(sel); e.style.left = x + 'px'; e.style.top = y + 'px'; };
+  put('#actions', tall ? 360 : 640, (tall ? 848 : 405) + DY);
+  put('#tip', tall ? 360 : 640, (tall ? 785 : 352) + DY);
+  const c = $('#counter');
+  c.style.left = (tall ? 60 : 892) + 'px'; c.style.top = (tall ? 112 : 62) + 'px'; c.style.width = (tall ? 600 : 376) + 'px';
+  if (S && S.phase !== 'deal') { layoutHand(); S.zones.forEach((z, i) => layoutZone(i)); if (S.bottomMode) renderBottom(S.bottomMode); }
+}
+
+/* ===================== 流程 ===================== */
+function makeSeats() {
+  const styles = ['steady', 'aggr', 'bomber'];
+  // 中文、英文各挑一部书和三个人物，切换语言时名字与头像一起换
+  const cast = (books, at) => { const b = randInt(books.length); return shuffle(books[b][at].map((_, i) => i), Math.random).slice(0, 3).map(c => [b, c]); };
+  const zh = cast(BOOKS_ZH, 2), en = cast(BOOKS_EN, 1);
+  return [0, 1, 2, 3].map(i => ({ zh: zh[i - 1], en: en[i - 1], seed: i === 0 ? 0 : 1 + randInt(1e9), style: i === 0 ? 'steady' : styles[randInt(3)] }));
+}
+function later(st, ms, fn) {
+  const id = setTimeout(() => { st.timers.delete(id); if (S === st) fn(); }, ms * SPEED);
+  st.timers.add(id);
+}
+// 发牌阶段可被点击打断的等待
+function dsleep(st, ms) {
+  return new Promise(res => {
+    if (st.skip) return res();
+    const id = setTimeout(res, ms * SPEED);
+    st.wake = () => { clearTimeout(id); res(); };
+  });
+}
+function skipDeal(st) {
+  if (st.skip) return;
+  st.skip = true;
+  if (st.wake) st.wake();
+}
+async function dealAnim(st) {
+  const R = st.R, cx = W / 2, cy = (tall ? 640 : 318) + DY / 2, temp = [];
+  st.phase = 'deal'; st.shown = [0, 0, 0, 0];
+  setActive(-1); renderCounter();
+  showTip('skip');
+  const back = (x, y, s, z) => { const e = makeCard('', true); place(e, x, y, s, z, true); temp.push(e); return e; };
+  const deck = [];
+  // 洗牌：分成两叠，拱起交错合拢
+  Snd.shuffle();
+  for (let i = 0; i < 30; i++) {
+    const e = back(cx, cy - i * 0.7, 0.85, 200 + i), side = i % 2 ? 1 : -1;
+    deck.push(e);
+    if (fxOn) e.animate([
+      { transform: TF(cx, cy, 0, 0.85) },
+      { transform: TF(cx + side * 190, cy + 10, side * 16, 0.85), offset: 0.3 },
+      { transform: TF(cx + side * 70, cy - 110 + i, side * -24, 0.95), offset: 0.62 },
+      { transform: TF(cx, cy - i * 0.7, 0, 0.85) },
+    ], { duration: 820 * SPEED, delay: i * 15 * SPEED, easing: 'ease-in-out', fill: 'backwards' });
+  }
+  FX.add({ k: 'ring', x: cx, y: cy, size: 230, color: '#ffe29a', life: 0.8, delay: 1.0 });
+  await dsleep(st, fxOn ? 1300 : 300);
+  if (S !== st) return;
+  if (!st.skip) {
+    const order = shuffle(R.hands[0].slice(), Math.random);   // 落手时乱序，最后理牌
+    const GAP = 17, DUR = 420;
+    for (let k = 0; k < 100; k++) {
+      const s = (R.first + k) % 4, n = Math.floor(k / 4), delay = k * GAP;
+      let to;
+      if (s === 0) {
+        const id = order[n], el = cardEl(id, true);
+        to = handPos(n, 25);
+        place(el, to[0], to[1], 1, 100 + n, true);
+        fly(el, [cx, cy], { dur: DUR, delay, spin: 360, lift: 110, s0: 0.85 });
+        later(st, delay + DUR * 0.8, () => { el.classList.remove('down'); });
+        later(st, delay + DUR, () => { st.shown[0]++; renderSeat(0); });
+      } else {
+        to = seatXY(s);
+        const e = back(to[0], to[1], 0.34, 300 + k);
+        fly(e, [cx, cy], { dur: DUR, delay, spin: s === 3 ? -360 : 360, lift: 90, s0: 0.85, sm: 0.75 });
+        later(st, delay + DUR, () => { e.remove(); st.shown[s]++; renderSeat(s); });
+      }
+      FX.trailLine(cx, cy, to[0], to[1], delay * SPEED / 1000, DUR * SPEED / 1000, ['#ffd45e', '#7fd8ff', '#ff9ad0', '#9dffb0'][s]);
+      if (k % 3 === 0) later(st, delay, Snd.deal);
+      if (k % 4 === 3 && deck.length) later(st, delay, () => { const d = deck.pop(); if (d) d.remove(); });
+    }
+    await dsleep(st, 100 * GAP + DUR + 60);
+    if (S !== st) return;
+  }
+  if (!st.skip) {                                    // 8 张底牌
+    for (let i = 0; i < 8; i++) {
+      const [x, y] = bottomPos(i), e = back(x, y, 0.5, 400 + i);
+      fly(e, [cx, cy], { dur: 420, delay: i * 70, spin: 360, lift: 40, s0: 0.85 });
+      FX.add({ k: 'glow', x, y, size: 130, color: '#ffd45e', life: 0.7, delay: (i * 70 + 420) * SPEED / 1000 });
+      later(st, i * 70, Snd.flip);
+    }
+    await dsleep(st, 8 * 70 + 480);
+    if (S !== st) return;
+  }
+  // 收尾（跳过时直接到这里）
+  st.timers.forEach(clearTimeout); st.timers.clear();
+  if (st.skip) FX.clear();
+  temp.forEach(e => e.remove());
+  R.hands[0].forEach(id => cardEl(id, true).getAnimations().forEach(a => a.cancel()));
+  st.shown = null; st.phase = 'bid';
+  hideTip();
+  renderBottom('back');
+  R.hands[0].forEach((id, i) => { cardEl(id).style.transitionDelay = fxOn ? (i * 18) + 'ms' : '0ms'; });
+  layoutHand();
+  Snd.shuffle();
+  later(st, 900, () => R.hands[0].forEach(id => { const e = cardEls.get(id); if (e) e.style.transitionDelay = ''; }));
+  setActive(-1); renderCounter();
+}
+
+function ask(kind) {
+  return new Promise(res => {
+    S.ask = { kind, res, hints: kind === 'play' ? hintList(S.R, 0) : null, idx: 0 };
+    renderActions();
+    if (kind === 'bid') showTip('yourBid');
+    else if (S.R.last && !S.ask.hints.length) showTip('cantBeat');
+  });
+}
+function answer(v) {
+  const a = S && S.ask;
+  if (!a) return;
+  S.ask = null; renderActions(); hideTip(); a.res(v);
+}
+function reject(key) {
+  showTip(key, 1400); Snd.pass();
+  S.sel.forEach(id => { const e = cardEls.get(id); if (!e) return; e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); });
+}
+const myTurn = () => S && S.ask && S.ask.kind === 'play';
+function doPlay() {
+  if (!myTurn()) return;
+  const ids = S.R.hands[0].filter(id => S.sel.has(id)), last = S.R.last ? S.R.last.combo : null;
+  if (!ids.length) return reject('pickFirst');
+  if (!judge(ids, last)) return reject(classify(ids).length ? 'notBigger' : 'invalid');
+  S.sel.clear(); answer(ids);
+}
+function doPass() {
+  if (!myTurn() || !S.R.last) return;
+  S.sel.clear(); layoutHand(); answer(null);
+}
+function doHint() {
+  if (!myTurn()) return;
+  const a = S.ask;
+  if (!a.hints.length) return showTip('cantBeat', 1400);
+  S.sel = new Set(a.hints[a.idx++ % a.hints.length]);
+  Snd.select(); layoutHand();
+}
+function clearSel() {
+  if (!S || !S.sel.size) return;
+  S.sel.clear(); layoutHand();
+}
+
+function comboVoice(combo, v) {
+  const w = v.rank[combo.key - 3];
+  return v[combo.type].replace('{rs}', w === 'six' ? 'sixes' : w + 's').replace('{r}', w);
+}
+
+async function startGame() {
+  Snd.init(); Snd.sync(); Snd.open();
+  cleanup();
+  const st = S = { R: newRound(Math.random, randInt(4)), seats: makeSeats(), sel: new Set(), bubbles: [null, null, null, null], zones: [[], [], [], []],
+    timers: new Set(), active: -1, ask: null, auto: false, phase: 'deal', skip: false, roles: false, shown: null, bottomMode: null, result: null };
+  $('#ovMenu').classList.add('hide'); $('#ovEnd').classList.add('hide');
+  seatEls.forEach(e => { e._av = null; });
+  $('#bAuto').classList.remove('on');
+  renderAll();
+  await dealAnim(st);
+  if (S !== st) return;
+  await biddingLoop(st);
+}
+async function biddingLoop(st) {
+  const R = st.R;
+  while (R.phase === 'bid') {
+    const s = R.turn;
+    setActive(s); setBubble(s, null);
+    let v;
+    if (s === 0 && !st.auto) v = await ask('bid');
+    else { await wait(750); v = null; }
+    if (S !== st) return;
+    if (v === null) v = aiBid(R.hands[s], st.seats[s].style, R.best, Math.random);
+    applyBid(R, s, v);
+    setBubble(s, v ? { k: 'bid', n: v } : { k: 'noBid' });
+    if (v) { Snd.bid(v); Voice.say(w => w.bid.replace('{n}', v), s); }
+    else { Snd.pass(); Voice.say(w => w.noBid, s); }
+    renderInfo();
+    await wait(550);
+    if (S !== st) return;
+  }
+  setActive(-1);
+  if (R.phase === 'void') {
+    banner(t('redeal'), '', 1500);
+    await wait(1600);
+    if (S === st) startGame();
+    return;
+  }
+  await crownLandlord(st);
+  if (S !== st) return;
+  await playLoop(st);
+}
+async function crownLandlord(st) {
+  const R = st.R, L = R.landlord;
+  for (let i = 0; i < 4; i++) setBubble(i, null);
+  renderBottom('face', true); Snd.flip();
+  for (let i = 0; i < 8; i++) { const [x, y] = bottomPos(i); FX.add({ k: 'glow', x, y, size: 160, color: '#ffd45e', life: 0.7, delay: i * 0.07 }); FX.sparks(x, y, 8, 220, ['#fff3b0', '#ffd45e'], i * 0.07, 200); }
+  await wait(900);
+  if (S !== st) return;
+  st.roles = true;
+  const [sx, sy] = seatXY(L);
+  setActive(L);
+  seatEls[L].querySelector('.av').animate([{ transform: 'translateY(-60px) scale(2.2)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+  banner(t('isLandlord', { name: seatName(L) }), t('bidN', { n: R.best }), 1500);
+  Snd.crown(); Voice.say(w => w.landlord, L, 1);
+  FX.crown(sx, sy); shake(12, 380);
+  await wait(1100);
+  if (S !== st) return;
+  if (L === 0) {
+    R.bottom.forEach((id, i) => {
+      const e = cardEl(id), [x, y] = bottomPos(i);
+      e.classList.add('mine', 'fresh'); place(e, x, y, 0.5, 400 + i, true);
+      later(st, 1500, () => e.classList.remove('fresh'));
+    });
+    layoutHand();
+  } else {
+    for (let i = 0; i < 8; i++) {
+      const [x, y] = bottomPos(i), e = makeCard('', true);
+      place(e, sx, sy, 0.3, 400 + i, true);
+      fly(e, [x, y], { dur: 420, delay: i * 45, s0: 0.5, sm: 0.6 });
+      later(st, i * 45 + 430, () => e.remove());
+      later(st, i * 45, Snd.deal);
+    }
+  }
+  renderSeat(L); renderCounter();
+  await wait(800);
+}
+
+async function playLoop(st) {
+  const R = st.R;
+  while (R.phase === 'play') {
+    const s = R.turn;
+    if (!R.last) for (let i = 0; i < 4; i++) { clearZone(i); setBubble(i, null); }
+    clearZone(s); setBubble(s, null); setActive(s);
+    let ids;
+    if (s === 0 && !st.auto) ids = await ask('play');
+    else { await wait(600 + Math.random() * 450); ids = undefined; }
+    if (S !== st) return;
+    if (ids === undefined) ids = aiPlay(R, s, st.seats[s].style, Math.random);
+    if (ids) {
+      const combo = applyPlay(R, s, ids);
+      if (!combo) { console.error('illegal play', s, ids.map(rankOf)); if (!applyPass(R, s)) applyPlay(R, s, [R.hands[s][R.hands[s].length - 1]]); continue; }
+      if (s === 0) st.sel.clear();               // 别家出牌时保留我提前选好的牌
+      await animatePlay(st, s, ids, combo);
+    } else {
+      applyPass(R, s);
+      setBubble(s, { k: 'pass' }); Snd.pass();
+      const k = randInt(3); Voice.say(w => w.pass[k], s);
+      await wait(350);
+    }
+    if (S !== st) return;
+  }
+  await finish(st);
+}
+async function animatePlay(st, s, ids, combo) {
+  const R = st.R, c = countRanks(ids);
+  const shownIds = ids.slice().sort((a, b) => c[rankOf(b)] - c[rankOf(a)] || rankOf(a) - rankOf(b) || suitOf(a) - suitOf(b));
+  st.zones[s] = shownIds;
+  const pos = zonePos(s, ids.length), big = isBomb(combo.type);
+  shownIds.forEach((id, i) => {
+    const isNew = !cardEls.has(id), el = cardEl(id, isNew);
+    const from = isNew ? seatXY(s) : [el._p[0], el._p[1]];
+    el.classList.remove('mine', 'sel', 'fresh'); el.style.transitionDelay = '';
+    place(el, pos[i][0], pos[i][1], 0.66, 30 + i + s, true);
+    fly(el, from, { dur: 300, delay: i * 18, s0: isNew ? 0.3 : 1, sm: 0.9, lift: 60, spin: ids.length === 1 ? 360 : 0 });
+    FX.trailLine(from[0], from[1], pos[i][0], pos[i][1], i * 0.018, 0.3, '#ffd45e');
+    if (isNew) later(st, i * 18 + 40, () => el.classList.remove('down'));
+  });
+  if (s === 0) layoutHand();
+  renderSeat(s); renderCounter();
+  await wait(300 + ids.length * 18);
+  if (S !== st) return;
+  const [mx, my] = zoneMid(s, ids.length), name = I18N[LANG].types[combo.type];
+  Voice.say(w => comboVoice(combo, w), s, isBomb(combo.type));
+  if (combo.type === 'rocket') {
+    renderInfo(true); Snd.rocket();
+    banner(name, '×2', 2200);
+    FX.rocket(() => {
+      flash(0.6); shake(26, 700);
+      const cols = ['#ff5a5a', '#ffd23f', '#4fd07a', '#4aa8ff', '#d27bff', '#ff8fc4', '#ffd23f'];
+      cols.forEach((col, i) => FX.firework(W * (0.14 + 0.72 * Math.random()), H * (0.14 + 0.4 * Math.random()), col, i * 0.17));
+    });
+    await wait(fxOn ? 2300 : 900);
+  } else if (combo.type === 'bomb') {
+    Snd.charge(); FX.charge(mx, my);
+    await wait(fxOn ? 370 : 0);
+    if (S !== st) return;
+    Snd.boom(); flash(Math.min(0.6, 0.26 + ids.length * 0.06)); shake(18 + ids.length * 3, 620); FX.boom(mx, my);
+    renderInfo(true);
+    banner(`${ids.length}× ${name}`, '×2', 1300);
+    await wait(900);
+  } else if (combo.type === 'plane' || combo.type === 'plane2') {
+    Snd.slap(); Snd.plane(); FX.plane(tall ? 640 : 310); shake(10, 1100);
+    banner(name, '', 1300);
+    await wait(1100);
+  } else if (combo.type === 'straight' || combo.type === 'pairs') {
+    Snd.slap(); Snd.straight();
+    const p = zonePos(s, ids.length);
+    FX.streak(p[0][0], p[p.length - 1][0], my);
+    banner(name, '', 900);
+    await wait(650);
+  } else {
+    Snd.slap(); FX.impact(mx, my); shake(4, 160);
+    await wait(280);
+  }
+  if (S !== st) return;
+  const left = R.hands[s].length;
+  if (left === 1 || left === 2) {
+    Snd.alarm(); setBubble(s, { k: left === 1 ? 'last1' : 'last2' });
+    later(st, 350, () => Voice.say(w => w['last' + left], s, 1));
+    await wait(600);
+  }
+}
+function renderEnd() {
+  const st = S, res = st.result, R = st.R;
+  const win = (R.landlord === 0) === res.landlordWin;
+  $('#endTitle').textContent = t(win ? 'win' : 'lose');
+  let sub = t(res.landlordWin ? 'landlordWins' : 'farmerWins') + ' · ' + t('endSub', { b: res.base, m: res.mult });
+  if (res.spring) sub += ' · ' + t('spring');
+  if (res.anti) sub += ' · ' + t('anti');
+  $('#endSub').textContent = sub;
+  $('#endTable').innerHTML = [0, 1, 2, 3].map(i => {
+    const role = i === R.landlord ? 'landlord' : 'farmer', d = res.delta[i];
+    return `<tr class="${i === 0 ? 'me' : ''}"><td><div class="av">${seatAvatar(i, role)}</div></td><td>${seatName(i)}</td><td>${t(role)}</td><td class="delta ${d > 0 ? 'plus' : 'minus'}">${d > 0 ? '+' : ''}${d}</td></tr>`;
+  }).join('');
+}
+async function finish(st) {
+  const R = st.R, res = scoreRound(R);
+  st.result = res;
+  setActive(-1);
+  const win = (R.landlord === 0) === res.landlordWin;
+  score += res.delta[0]; store.set('dz_score', score); renderInfo();
+  for (let i = 1; i < 4; i++) {                       // 亮出剩牌
+    if (!R.hands[i].length) continue;
+    clearZone(i); setBubble(i, null);
+    st.zones[i] = R.hands[i].slice();
+    const pos = zonePos(i, st.zones[i].length), from = seatXY(i);
+    st.zones[i].forEach((id, k) => {
+      const e = cardEl(id);
+      place(e, pos[k][0], pos[k][1], 0.66, 30 + k + i, true);
+      fly(e, from, { dur: 320, delay: k * 12, s0: 0.3, lift: 20 });
+    });
+  }
+  renderCounter();
+  await wait(900);
+  if (S !== st) return;
+  if (res.spring || res.anti) {
+    renderInfo(true);
+    $('#iMult').textContent = '×' + res.mult;
+    banner(t(res.spring ? 'spring' : 'anti'), '×2', 1500); FX.petals(); Snd.crown();
+    await wait(1600);
+    if (S !== st) return;
+  }
+  banner(t(win ? 'win' : 'lose'), t(res.landlordWin ? 'landlordWins' : 'farmerWins'), 1600);
+  if (win) { Snd.win(); FX.win(); flash(0.5); }
+  else Snd.lose();
+  Voice.say(w => w[win ? 'win' : 'lose'], 0, 1);
+  await wait(1500);
+  if (S !== st) return;
+  renderEnd();
+  $('#ovEnd').classList.remove('hide');
+}
+function cleanup() {
+  if (S) { S.timers.forEach(clearTimeout); S.timers.clear(); }
+  S = null;
+  clearCards(); FX.clear(); Voice.stop(); hideTip();
+  $('#actions').innerHTML = ''; $('#bottomBar').innerHTML = ''; $('#banner').innerHTML = '';
+}
+function toMenu() {
+  cleanup();
+  $('#ovEnd').classList.add('hide'); $('#ovConfirm').classList.add('hide'); $('#ovRules').classList.add('hide');
+  $('#ovMenu').classList.remove('hide');
+  paused = false;
+  for (let i = 0; i < 4; i++) renderSeat(i);
+  renderCounter(); renderInfo();
+}
+function setAuto(on) {
+  if (!S) return;
+  S.auto = on;
+  $('#bAuto').classList.toggle('on', on);
+  if (on && S.ask) {
+    if (S.ask.kind === 'bid') answer(null);
+    else { S.sel.clear(); answer(undefined); layoutHand(); }
+  }
+}
+
+/* ===================== 操作 ===================== */
+// 按舞台坐标找手牌下标（划选用，不受选中后上移影响）
+function handIndexAt(cx, cy) {
+  const x = (cx - OX) / SC, y = (cy - OY) / SC, n = S.R.hands[0].length;
+  for (let i = n - 1; i >= 0; i--) {
+    const [px, py] = handPos(i, n);
+    if (x >= px - 50 && x <= px + 50 && y >= py - 98 && y <= py + 70) return i;
+  }
+  return -1;
+}
+let drag = null;
+function setSel(id, on) {
+  if (S.sel.has(id) === on) return false;
+  on ? S.sel.add(id) : S.sel.delete(id);
+  return true;
+}
+document.addEventListener('visibilitychange', () => Snd.sync());
+document.addEventListener('pointerdown', e => {
+  Snd.init(); Snd.sync();                          // 浏览器要求有操作后才能出声
+  if (!S || e.target.closest('button,.ov')) return;
+  if (S.phase === 'deal') { skipDeal(S); return; }
+  if (e.button === 2) return;
+  const el = e.target.closest('.card.mine');
+  if (!el) { clearSel(); return; }
+  const id = +el.dataset.id;
+  drag = { on: !S.sel.has(id), idx: S.R.hands[0].indexOf(id), x: e.clientX, y: e.clientY, moved: false };
+  setSel(id, drag.on); Snd.select(); layoutHand();
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || !S) return;
+  if (!drag.moved && Math.abs(e.clientX - drag.x) < 10 && Math.abs(e.clientY - drag.y) < 30) return;
+  drag.moved = true;
+  const i = handIndexAt(e.clientX, e.clientY);
+  if (i < 0) return;
+  let changed = false;
+  for (let k = Math.min(i, drag.idx); k <= Math.max(i, drag.idx); k++) changed = setSel(S.R.hands[0][k], drag.on) || changed;
+  drag.idx = i;
+  if (changed) { Snd.tick(); layoutHand(); }
+});
+document.addEventListener('pointerup', () => { drag = null; });
+document.addEventListener('pointercancel', () => { drag = null; });
+document.addEventListener('contextmenu', e => { e.preventDefault(); clearSel(); });
+document.addEventListener('keydown', e => {
+  if (!S || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$('#ovRules').classList.contains('hide') || !$('#ovConfirm').classList.contains('hide')) return;
+  if (S.phase === 'deal') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); skipDeal(S); } return; }
+  if (S.result) return;
+  if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); doPlay(); }
+  else if (e.code === 'Space') { e.preventDefault(); doPass(); }
+  else if (e.code === 'KeyH') doHint();
+  else if (e.code === 'Escape') clearSel();
+});
+
+document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { b.blur(); store.set('dz_lang', b.dataset.lang); Voice.stop(); applyLang(b.dataset.lang); }; });
+const toggle = (sel, get, set) => {
+  const b = $(sel);
+  b.classList.toggle('on', get());
+  b.onclick = () => { b.blur(); set(!get()); b.classList.toggle('on', get()); };
+};
+toggle('#bSound', () => soundOn, v => { soundOn = v; store.set('dz_sound', v ? '1' : '0'); if (v) { Snd.init(); Snd.select(); } else Voice.stop(); });
+toggle('#bFx', () => fxOn, v => { fxOn = v; store.set('dz_fx', v ? '1' : '0'); if (!v) FX.clear(); });
+toggle('#bCounter', () => counterOn, v => { counterOn = v; store.set('dz_counter', v ? '1' : '0'); renderCounter(); });
+$('#bMusic').onclick = () => { $('#bMusic').blur(); toggleMusic(); };
+$('#bMusic2').onclick = () => { $('#bMusic2').blur(); toggleMusic(); };
+$('#bAuto').onclick = () => { $('#bAuto').blur(); if (S) setAuto(!S.auto); };
+const openRules = () => { paused = true; $('#ovRules').classList.remove('hide'); };
+$('#bRules').onclick = openRules;
+$('#bRules2').onclick = openRules;
+$('#bCloseRules').onclick = () => { paused = false; $('#ovRules').classList.add('hide'); };
+$('#bMenu').onclick = () => {
+  $('#bMenu').blur();
+  if (S && !S.result) { paused = true; $('#ovConfirm').classList.remove('hide'); } else toMenu();
+};
+$('#bYes').onclick = toMenu;
+$('#bNo').onclick = () => { paused = false; $('#ovConfirm').classList.add('hide'); };
+$('#bStart').onclick = startGame;
+$('#bAgain').onclick = startGame;
+$('#bEndMenu').onclick = toMenu;
+addEventListener('resize', fit);
+
+// 主菜单的扇形牌
+[52, 48, 44, 106, 107].forEach((id, i) => {
+  const e = document.createElement('i');
+  e.innerHTML = faceSVG(id);
+  e.style.transform = `rotate(${(i - 2) * 13}deg)`;
+  e.style.animationDelay = (i * 0.08) + 's';
+  $('#fan').appendChild(e);
+});
+
+fit();
+applyLang(LANG);
+for (let i = 0; i < 4; i++) renderSeat(i);
+renderCounter();
+
+// 调试入口
+window.G = {
+  get S() { return S; }, get lang() { return LANG; },
+  startGame, toMenu, setAuto, applyLang, doPlay, doPass, doHint, answer, detectLang, Voice, Snd, FX,
+  speed(v) { SPEED = v; },
+};
+</script>
+</body>
+</html>
