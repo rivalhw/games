@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rivalhw 游戏小站 · 九款打开就能玩的小游戏</title>
-<meta name="description" content="rivalhw 的浏览器游戏小站：云上 · 自由飞行、前线、云上 · 真实飞行、陆战棋 3D、中国象棋、陆战棋、中国跳棋、黑八桌球和斗地主。九款打开就能玩的小游戏，不用安装，不用注册，手机和电脑都能玩。">
+<title data-i18n="meta.title">rivalhw 游戏小站 · 九款打开就能玩的小游戏</title>
+<meta name="description" data-i18n-attr="content:meta.desc" content="rivalhw 的浏览器游戏小站：云上 · 自由飞行、前线、云上 · 真实飞行、陆战棋 3D、中国象棋、陆战棋、中国跳棋、黑八桌球和斗地主。九款打开就能玩的小游戏，不用安装，不用注册，手机和电脑都能玩。">
 <meta name="theme-color" content="#0e0c0a">
 <meta name="color-scheme" content="dark">
-<meta property="og:title" content="rivalhw 游戏小站 · 九款打开就能玩的小游戏">
-<meta property="og:description" content="从自由飞行和第一人称战场，到真实航线、3D 陆战棋、象棋、跳棋、桌球和斗地主。九款浏览器小游戏，打开就能玩。">
+<meta property="og:title" data-i18n-attr="content:meta.title" content="rivalhw 游戏小站 · 九款打开就能玩的小游戏">
+<meta property="og:description" data-i18n-attr="content:og.desc" content="从自由飞行和第一人称战场，到真实航线、3D 陆战棋、象棋、跳棋、桌球和斗地主。九款浏览器小游戏，打开就能玩。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rivalhw.github.io/games/">
 <meta property="og:image" content="https://rivalhw.github.io/games/feixing_freeflight/screenshots/flight.png">
@@ -236,8 +236,8 @@ h1,h2,h3,p,figure{margin:0}
 .game--half .game-desc,.game--third .game-desc{font-size:13px}
 .game--flagship .game-desc{font-size:14px; max-width:25em}
 .game-go{display:inline-flex; align-items:center; gap:8px; margin-top:18px; font-size:13px; font-weight:600; letter-spacing:.1em; color:var(--gold-2)}
-.game-go span{display:inline-block; transition:transform .25s}
-.game:hover .game-go span{transform:translateX(4px)}
+.game-go span[aria-hidden]{display:inline-block; transition:transform .25s}
+.game:hover .game-go span[aria-hidden]{transform:translateX(4px)}
 @keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
 
 /* ---------- about ---------- */
@@ -259,6 +259,43 @@ h1,h2,h3,p,figure{margin:0}
 .footer-inner{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 24px}
 .footer-inner a{color:rgba(239,230,212,.62); text-decoration:none; transition:color .25s}
 .footer-inner a:hover{color:var(--gold-2)}
+
+/* ---------- language ---------- */
+.lang-switch{display:inline-flex; gap:2px; padding:3px; border:1px solid rgba(217,178,106,.22); border-radius:999px}
+.lang-switch button{
+  min-width:32px; min-height:30px; padding:3px 11px; border:0; border-radius:999px; background:none; cursor:pointer;
+  font:inherit; font-size:13px; line-height:1.4; color:var(--muted); white-space:nowrap; transition:color .25s, background .25s;
+}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button[aria-pressed="true"]{color:#1b1306; background:linear-gradient(135deg,#f6d998,#d1a054); font-weight:700}
+.lang-switch .l-short{display:none}
+.brand,.site-nav a{white-space:nowrap}
+html:lang(zh-Hant){
+  --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC",PMingLiU,serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --kai:"Kaiti TC",DFKai-SB,"BiauKai",KaiTi,serif;
+}
+/* 英文：换西文字体，收窄为汉字设计的大字距 */
+html:lang(en){
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --kai:Georgia,serif;
+}
+:lang(en) .brand-cn{letter-spacing:.06em}
+:lang(en) .eyebrow{letter-spacing:.14em}
+:lang(en) .hero h1{font-size:clamp(40px,4.6vw,64px); letter-spacing:0}
+:lang(en) .hero-tagline{letter-spacing:.06em}
+:lang(en) .btn{letter-spacing:.01em; gap:8px; padding-inline:19px; font-size:14px}
+html:lang(zh-Hant) .section-note{max-width:34em}
+.game-desc,.section-note,.about-copy p{text-wrap:pretty}
+:lang(en) .badge{letter-spacing:.08em}
+:lang(en) .tile em{right:6px; line-height:1.25; letter-spacing:.01em; text-wrap:balance}
+:lang(en) .tile em small{display:block; font-size:.76em; font-weight:500; letter-spacing:0; white-space:nowrap}
+:lang(en) .t-doudizhu em{left:8px; right:2px}
+:lang(en) .game h3{letter-spacing:0; text-wrap:balance}
+:lang(en) .game h3 span{letter-spacing:.08em}
+:lang(en) .game--third h3{font-size:clamp(24px,2.2vw,30px)}
+:lang(en) .game--flagship h3{font-size:clamp(28px,2.9vw,44px)}
 
 /* ---------- motion ---------- */
 @keyframes rise{from{opacity:0; transform:translateY(18px)}to{opacity:1; transform:none}}
@@ -309,6 +346,40 @@ h1,h2,h3,p,figure{margin:0}
   .about{padding-top:42px; padding-bottom:54px}
   .about h2{font-size:27px}
   html,body{overflow-x:clip}
+  .lang-switch button{padding:3px 6px}
+  :lang(en) .hero h1{font-size:clamp(32px,10.4vw,54px)}
+  :lang(en) .tile em{right:4px; left:6px; font-size:10.5px}
+  :lang(en) .tile em small{display:none}
+  :lang(en) .game--flagship h3,:lang(en) .game--wide h3{font-size:clamp(28px,8vw,36px)}
+}
+@media (max-width:760px){
+  .lang-switch .l-long{display:none}
+  .lang-switch .l-short{display:inline}
+  .site-nav{gap:12px}
+}
+/* 首屏左右分栏但偏窄时，小卡片放不下英文副名 */
+@media (min-width:981px) and (max-width:1200px){
+  :lang(en) .tile em{left:8px; font-size:11px}
+  :lang(en) .tile em small{display:none}
+}
+@media (min-width:601px) and (max-width:860px){
+  :lang(en) .game.game h3{font-size:24px}
+}
+@media (max-width:480px){
+  .header-inner{gap:8px}
+  .brand{gap:8px}
+  .brand-en{letter-spacing:.2em}
+  .site-nav{gap:8px}
+  .site-nav .nav-github{padding:6px 8px; font-size:12px; letter-spacing:.02em}
+  .lang-switch button{min-width:28px; padding:3px 4px}
+  :lang(en) .brand-cn{font-size:13px; letter-spacing:.02em}
+  /* 窄屏上强制换行会甩出单字，让段落自然换行 */
+  .hero-lede br,.section-note br{display:none}
+}
+@media (max-width:359px){
+  .site-nav .nav-github{display:none}
+  .tile em{left:5px; font-size:10px; letter-spacing:0; line-height:1.3}
+  :lang(en) .tile em{left:5px; font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -317,17 +388,22 @@ h1,h2,h3,p,figure{margin:0}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#games">跳到游戏列表</a>
+<a class="skip-link" href="#games" data-i18n="skip">跳到游戏列表</a>
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="./" aria-label="rivalhw 游戏小站 首页">
-      <span class="brand-seal" aria-hidden="true">弈</span>
-      <span class="brand-name"><span class="brand-en">RIVALHW</span><span class="brand-cn">游戏小站</span></span>
+    <a class="brand" href="./" data-i18n-attr="aria-label:brand.aria" aria-label="rivalhw 游戏小站 首页">
+      <span class="brand-seal" aria-hidden="true" data-i18n="brand.seal">弈</span>
+      <span class="brand-name"><span class="brand-en">RIVALHW</span><span class="brand-cn" data-i18n="brand.name">游戏小站</span></span>
     </a>
-    <nav class="site-nav" aria-label="站点导航">
-      <a href="#games">游戏</a>
-      <a href="#about">关于</a>
+    <nav class="site-nav" data-i18n-attr="aria-label:nav.aria" aria-label="站点导航">
+      <a href="#games" data-i18n="nav.games">游戏</a>
+      <a href="#about" data-i18n="nav.about">关于</a>
+      <div class="lang-switch" role="group" data-i18n-attr="aria-label:lang.aria" aria-label="语言">
+        <button type="button" data-lang="cn" lang="zh-CN" aria-label="简体中文" aria-pressed="true"><span class="l-long">简体</span><span class="l-short">简</span></button>
+        <button type="button" data-lang="tw" lang="zh-Hant" aria-label="繁體中文" aria-pressed="false"><span class="l-long">繁體</span><span class="l-short">繁</span></button>
+        <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false"><span class="l-long">English</span><span class="l-short">EN</span></button>
+      </div>
       <a class="nav-github" href="https://github.com/rivalhw" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
@@ -336,146 +412,146 @@ h1,h2,h3,p,figure{margin:0}
 <main>
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>浏览器小游戏 · 九款可玩</p>
-      <h1 id="hero-title"><span class="line">打开浏览器，</span><span class="hl">来一局。</span></h1>
-      <p class="hero-tagline">飞行 · 战场 · 棋牌 · 球桌</p>
-      <p class="hero-lede">《云上 · 自由飞行》和《前线》两款大型游戏，<br>能开飞机、能打枪；还有棋局、桌球和斗地主。<br>打开网页就能玩，不用安装，也不用注册。</p>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">浏览器小游戏 · 九款可玩</span></p>
+      <h1 id="hero-title"><span class="line" data-i18n="hero.h1a">打开浏览器，</span><span class="hl" data-i18n="hero.h1b">来一局。</span></h1>
+      <p class="hero-tagline" data-i18n="hero.tagline">飞行 · 战场 · 棋牌 · 球桌</p>
+      <p class="hero-lede" data-i18n="hero.lede">《云上 · 自由飞行》和《前线》两款大型游戏，<br>能开飞机、能打枪；还有棋局、桌球和斗地主。<br>打开网页就能玩，不用安装，也不用注册。</p>
       <div class="hero-actions">
-        <a class="btn btn-gold" href="feixing_freeflight/">进入自由飞行 <span aria-hidden="true">→</span></a>
-        <a class="btn btn-line" href="fps/">进入前线 <span aria-hidden="true">→</span></a>
-        <a class="btn btn-line" href="#games">全部九款 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-gold" href="feixing_freeflight/"><span data-i18n="hero.btnFree">进入自由飞行</span> <span aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="fps/"><span data-i18n="hero.btnFps">进入前线</span> <span aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="#games"><span data-i18n="hero.btnAll">全部九款</span> <span aria-hidden="true">↓</span></a>
       </div>
-      <ul class="tags" aria-label="站点特点">
-        <li>9 款可玩</li>
-        <li>无需安装</li>
-        <li>手机适配</li>
-        <li>可离线玩</li>
+      <ul class="tags" data-i18n-attr="aria-label:tags.aria" aria-label="站点特点">
+        <li data-i18n="tag.count">9 款可玩</li>
+        <li data-i18n="tag.install">无需安装</li>
+        <li data-i18n="tag.mobile">手机适配</li>
+        <li data-i18n="tag.offline">可离线玩</li>
       </ul>
     </div>
 
     <div class="hero-art">
       <div class="art-glow" aria-hidden="true"></div>
       <div class="mosaic" aria-hidden="true">
-        <div class="tile t-freeflight"><img src="feixing_freeflight/screenshots/flight.png" alt="" width="1440" height="900"><em>云上 · 自由飞行</em></div>
-        <div class="tile t-fps"><img src="fps/screenshots/rain-street.jpg" alt="" width="1264" height="625"><em>前线 · 波次生存</em></div>
-        <div class="tile t-feixing"><img src="feixing/images/12_29_004.jpg" alt="" width="1302" height="608"><em>云上 · 真实飞行</em></div>
-        <div class="tile t-xiangqi"><img src="assets/xiangqi-board.png" alt="" width="1440" height="900"><em>中国象棋</em></div>
-        <div class="tile t-junqi3d"><img src="junqi3d/screenshots/battlefield.jpg" alt="" width="1424" height="715"><em>陆战棋 3D</em></div>
-        <div class="tile t-junqi"><img src="assets/junqi-board.png" alt="" width="1440" height="900"><em>陆战棋</em></div>
-        <div class="tile t-tiaoqi"><img src="assets/tiaoqi-board.png" alt="" width="1440" height="900"><em>中国跳棋</em></div>
-        <div class="tile t-zhuoqiu"><img src="assets/zhuoqiu-table.png" alt="" width="1440" height="900"><em>黑八桌球</em></div>
-        <div class="tile t-doudizhu"><img src="doudizhu/screenshots/cn-4-rocket.jpg" alt="" width="1920" height="1080"><em>斗地主</em></div>
+        <div class="tile t-freeflight"><img src="feixing_freeflight/screenshots/flight.png" alt="" width="1440" height="900"><em data-i18n="tile.freeflight">云上 · 自由飞行</em></div>
+        <div class="tile t-fps"><img src="fps/screenshots/rain-street.jpg" alt="" width="1264" height="625"><em data-i18n="tile.fps">前线 · 波次生存</em></div>
+        <div class="tile t-feixing"><img src="feixing/images/12_29_004.jpg" alt="" width="1302" height="608"><em data-i18n="tile.feixing">云上 · 真实飞行</em></div>
+        <div class="tile t-xiangqi"><img src="assets/xiangqi-board.png" alt="" width="1440" height="900"><em data-i18n="tile.xiangqi">中国象棋</em></div>
+        <div class="tile t-junqi3d"><img src="junqi3d/screenshots/battlefield.jpg" alt="" width="1424" height="715"><em data-i18n="tile.junqi3d">陆战棋 3D</em></div>
+        <div class="tile t-junqi"><img src="assets/junqi-board.png" alt="" width="1440" height="900"><em data-i18n="tile.junqi">陆战棋</em></div>
+        <div class="tile t-tiaoqi"><img src="assets/tiaoqi-board.png" alt="" width="1440" height="900"><em data-i18n="tile.tiaoqi">中国跳棋</em></div>
+        <div class="tile t-zhuoqiu"><img src="assets/zhuoqiu-table.png" alt="" width="1440" height="900"><em data-i18n="tile.zhuoqiu">黑八桌球</em></div>
+        <div class="tile t-doudizhu"><img data-i18n-attr="src:img.ddzTile" src="doudizhu/screenshots/cn-4-rocket.jpg" alt="" width="1920" height="1080"><em data-i18n="tile.doudizhu">斗地主</em></div>
       </div>
-      <p class="art-caption"><b>实机画面</b> 九款游戏 · 九种玩法</p>
+      <p class="art-caption"><b data-i18n="cap.real">实机画面</b> <span data-i18n="cap.sub">九款游戏 · 九种玩法</span></p>
     </div>
   </section>
 
   <section class="games wrap" id="games" aria-labelledby="games-title">
     <div class="section-head">
       <div>
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>游戏列表 · 9 款</p>
-        <h2 id="games-title">九款游戏，<br>各来一局。</h2>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="games.eyebrow">游戏列表 · 9 款</span></p>
+        <h2 id="games-title" data-i18n="games.title">九款游戏，<br>各来一局。</h2>
       </div>
-      <p class="section-note">《云上 · 自由飞行》和《前线》两款大型游戏，另有棋局、球桌和斗地主。<br>点开任意一张卡片，直接进游戏。</p>
+      <p class="section-note" data-i18n="games.note">《云上 · 自由飞行》和《前线》两款大型游戏，另有棋局、球桌和斗地主。<br>点开任意一张卡片，直接进游戏。</p>
     </div>
 
     <div class="game-grid">
-      <a class="game game--half game--flagship game--freeflight" href="feixing_freeflight/" aria-label="进入《云上 · 自由飞行》">
+      <a class="game game--half game--flagship game--freeflight" href="feixing_freeflight/" data-i18n-attr="aria-label:freeflight.aria" aria-label="进入《云上 · 自由飞行》">
         <div class="game-bg" aria-hidden="true"><img src="feixing_freeflight/screenshots/flight.png" alt="" width="1440" height="900" loading="lazy"></div>
-        <div class="game-top"><span class="badge badge-new"><i aria-hidden="true"></i>大型</span><span class="game-no">01</span></div>
+        <div class="game-top"><span class="badge badge-new"><i aria-hidden="true"></i><span data-i18n="badge.big">大型</span></span><span class="game-no">01</span></div>
         <div class="game-info">
-          <p class="game-kicker">3D · 飞行</p>
-          <h3>云上<span>自由飞行</span></h3>
-          <p class="game-desc">一座海岛，一架小飞机，三种玩法：自由飞行、穿环竞速、降落挑战。五个时段、两种视角，键盘、鼠标和触屏都能飞。</p>
-          <span class="game-go">进入海岛 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="freeflight.kicker">3D · 飞行</p>
+          <h3 data-i18n="freeflight.title">云上<span>自由飞行</span></h3>
+          <p class="game-desc" data-i18n="freeflight.desc">一座海岛，一架小飞机，三种玩法：自由飞行、穿环竞速、降落挑战。五个时段、两种视角，键盘、鼠标和触屏都能飞。</p>
+          <span class="game-go"><span data-i18n="freeflight.go">进入海岛</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--half game--flagship game--fps" href="fps/" aria-label="进入《前线 · 波次生存》">
+      <a class="game game--half game--flagship game--fps" href="fps/" data-i18n-attr="aria-label:fps.aria" aria-label="进入《前线 · 波次生存》">
         <div class="game-bg" aria-hidden="true"><img src="fps/screenshots/night-street.jpg" alt="" width="1264" height="625" loading="lazy"></div>
-        <div class="game-top"><span class="badge badge-new"><i aria-hidden="true"></i>大型</span><span class="game-no">02</span></div>
+        <div class="game-top"><span class="badge badge-new"><i aria-hidden="true"></i><span data-i18n="badge.big">大型</span></span><span class="game-no">02</span></div>
         <div class="game-info">
-          <p class="game-kicker">第一人称 · 波次生存</p>
-          <h3>前线<span>波次生存</span></h3>
-          <p class="game-desc">九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战一路打到 1:1 乡村老家。</p>
-          <span class="game-go">进入战场 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="fps.kicker">第一人称 · 波次生存</p>
+          <h3 data-i18n="fps.title">前线<span>波次生存</span></h3>
+          <p class="game-desc" data-i18n="fps.desc">九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战一路打到 1:1 乡村老家。</p>
+          <span class="game-go"><span data-i18n="fps.go">进入战场</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--wide game--feixing" href="feixing/" aria-label="进入《云上 · 真实飞行》">
+      <a class="game game--wide game--feixing" href="feixing/" data-i18n-attr="aria-label:feixing.aria" aria-label="进入《云上 · 真实飞行》">
         <div class="game-bg" aria-hidden="true"><img src="feixing/images/12_29_010.jpg" alt="" width="1302" height="608" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>可玩</span><span class="game-no">03</span></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">03</span></div>
         <div class="game-info">
-          <p class="game-kicker">3D · 飞行</p>
-          <h3>云上<span>真实飞行</span></h3>
-          <p class="game-desc">驾驶三种飞机飞过 16 公里的海岛，还能飞广州→深圳、珠海航线。</p>
-          <span class="game-go">进入天空 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="feixing.kicker">3D · 飞行</p>
+          <h3 data-i18n="feixing.title">云上<span>真实飞行</span></h3>
+          <p class="game-desc" data-i18n="feixing.desc">驾驶三种飞机飞过 16 公里的海岛，还能飞广州→深圳、珠海航线。</p>
+          <span class="game-go"><span data-i18n="feixing.go">进入天空</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--side game--xiangqi" href="xiangqi/" aria-label="进入《中国象棋 · 楚河汉界》">
+      <a class="game game--side game--xiangqi" href="xiangqi/" data-i18n-attr="aria-label:xiangqi.aria" aria-label="进入《中国象棋 · 楚河汉界》">
         <div class="game-bg" aria-hidden="true"><img src="assets/xiangqi-board.png" alt="" width="1440" height="900" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>可玩</span><span class="game-no">04</span></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">04</span></div>
         <div class="game-info">
-          <p class="game-kicker">2D · 中国象棋</p>
-          <h3>中国象棋<span>楚河汉界</span></h3>
-          <p class="game-desc">α-β 搜索 AI，三档难度，也可以和身边的人同屏下一盘。</p>
-          <span class="game-go">进入棋局 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="xiangqi.kicker">2D · 中国象棋</p>
+          <h3 data-i18n="xiangqi.title">中国象棋<span>楚河汉界</span></h3>
+          <p class="game-desc" data-i18n="xiangqi.desc">α-β 搜索 AI，三档难度，也可以和身边的人同屏下一盘。</p>
+          <span class="game-go"><span data-i18n="xiangqi.go">进入棋局</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--wide game--junqi3d" href="junqi3d/" aria-label="进入《陆战棋 3D · 野战沙场》">
+      <a class="game game--wide game--junqi3d" href="junqi3d/" data-i18n-attr="aria-label:junqi3d.aria" aria-label="进入《陆战棋 3D · 野战沙场》">
         <div class="game-bg" aria-hidden="true"><img src="junqi3d/screenshots/duel.jpg" alt="" width="1424" height="715" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>可玩</span><span class="game-no">05</span></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">05</span></div>
         <div class="game-info">
-          <p class="game-kicker">3D · 陆战棋</p>
-          <h3>陆战棋 3D<span>野战沙场</span></h3>
-          <p class="game-desc">兵人棋子，铁路、沙袋与枪火。把暗棋下成一场野战。</p>
-          <span class="game-go">进入战场 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="junqi3d.kicker">3D · 陆战棋</p>
+          <h3 data-i18n="junqi3d.title">陆战棋 3D<span>野战沙场</span></h3>
+          <p class="game-desc" data-i18n="junqi3d.desc">兵人棋子，铁路、沙袋与枪火。把暗棋下成一场野战。</p>
+          <span class="game-go"><span data-i18n="junqi3d.go">进入战场</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--side game--zhuoqiu" href="zhuoqiu/" aria-label="进入《黑八桌球 · 一杆清台》">
+      <a class="game game--side game--zhuoqiu" href="zhuoqiu/" data-i18n-attr="aria-label:zhuoqiu.aria" aria-label="进入《黑八桌球 · 一杆清台》">
         <div class="game-bg" aria-hidden="true"><img src="assets/zhuoqiu-table.png" alt="" width="1440" height="900" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>可玩</span><span class="game-no">06</span></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">06</span></div>
         <div class="game-info">
-          <p class="game-kicker">桌球 · 物理</p>
-          <h3>黑八桌球<span>一杆清台</span></h3>
-          <p class="game-desc">拖动台面瞄准，拉右侧力度条蓄力击球。清完己方球，再把黑 8 送进袋。</p>
-          <span class="game-go">进入球桌 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="zhuoqiu.kicker">桌球 · 物理</p>
+          <h3 data-i18n="zhuoqiu.title">黑八桌球<span>一杆清台</span></h3>
+          <p class="game-desc" data-i18n="zhuoqiu.desc">拖动台面瞄准，拉右侧力度条蓄力击球。清完己方球，再把黑 8 送进袋。</p>
+          <span class="game-go"><span data-i18n="zhuoqiu.go">进入球桌</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--third game--junqi" href="junqi/" aria-label="进入《陆战棋 · 军棋对战》">
+      <a class="game game--third game--junqi" href="junqi/" data-i18n-attr="aria-label:junqi.aria" aria-label="进入《陆战棋 · 军棋对战》">
         <div class="game-bg" aria-hidden="true"><img src="assets/junqi-board.png" alt="" width="1440" height="900" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>可玩</span><span class="game-no">07</span></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">07</span></div>
         <div class="game-info">
-          <p class="game-kicker">2D · 陆战棋</p>
-          <h3>陆战棋<span>军棋对战</span></h3>
-          <p class="game-desc">司令、工兵、地雷和炸弹。经典暗棋，支持人机和双人同屏。</p>
-          <span class="game-go">进入棋局 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="junqi.kicker">2D · 陆战棋</p>
+          <h3 data-i18n="junqi.title">陆战棋<span>军棋对战</span></h3>
+          <p class="game-desc" data-i18n="junqi.desc">司令、工兵、地雷和炸弹。经典暗棋，支持人机和双人同屏。</p>
+          <span class="game-go"><span data-i18n="junqi.go">进入棋局</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--third game--tiaoqi" href="tiaoqi/" aria-label="进入《中国跳棋 · 星阵跃子》">
+      <a class="game game--third game--tiaoqi" href="tiaoqi/" data-i18n-attr="aria-label:tiaoqi.aria" aria-label="进入《中国跳棋 · 星阵跃子》">
         <div class="game-bg" aria-hidden="true"><img src="assets/tiaoqi-board.png" alt="" width="1440" height="900" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>可玩</span><span class="game-no">08</span></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">08</span></div>
         <div class="game-info">
-          <p class="game-kicker">棋类 · 中国跳棋</p>
-          <h3>中国跳棋<span>星阵跃子</span></h3>
-          <p class="game-desc">搭桥、连跳，看谁先把十枚棋子送进对面的星形营地。</p>
-          <span class="game-go">进入棋局 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="tiaoqi.kicker">棋类 · 中国跳棋</p>
+          <h3 data-i18n="tiaoqi.title">中国跳棋<span>星阵跃子</span></h3>
+          <p class="game-desc" data-i18n="tiaoqi.desc">搭桥、连跳，看谁先把十枚棋子送进对面的星形营地。</p>
+          <span class="game-go"><span data-i18n="tiaoqi.go">进入棋局</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
 
-      <a class="game game--third game--doudizhu" href="doudizhu/" aria-label="进入《斗地主 · 两副牌》">
-        <div class="game-bg" aria-hidden="true"><img src="doudizhu/screenshots/cn-3-bomb.jpg" alt="" width="1920" height="1080" loading="lazy"></div>
-        <div class="game-top"><span class="badge"><i aria-hidden="true"></i>新上线</span><span class="game-no">09</span></div>
+      <a class="game game--third game--doudizhu" href="doudizhu/" data-i18n-attr="aria-label:doudizhu.aria" aria-label="进入《斗地主 · 两副牌》">
+        <div class="game-bg" aria-hidden="true"><img data-i18n-attr="src:img.ddzCard" src="doudizhu/screenshots/cn-3-bomb.jpg" alt="" width="1920" height="1080" loading="lazy"></div>
+        <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.new">新上线</span></span><span class="game-no">09</span></div>
         <div class="game-info">
-          <p class="game-kicker">卡牌 · 单机对战</p>
-          <h3>斗地主<span>两副牌</span></h3>
-          <p class="game-desc">两副牌，一个地主对三个农民。三家电脑各有打法，还有记牌器、托管、提示、三语界面和粤语报牌。</p>
-          <span class="game-go">进入牌桌 <span aria-hidden="true">→</span></span>
+          <p class="game-kicker" data-i18n="doudizhu.kicker">卡牌 · 单机对战</p>
+          <h3 data-i18n="doudizhu.title">斗地主<span>两副牌</span></h3>
+          <p class="game-desc" data-i18n="doudizhu.desc">两副牌，一个地主对三个农民。三家电脑各有打法，还有记牌器、托管、提示、三语界面和粤语报牌。</p>
+          <span class="game-go"><span data-i18n="doudizhu.go">进入牌桌</span> <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </div>
@@ -483,15 +559,16 @@ h1,h2,h3,p,figure{margin:0}
 
   <section class="about wrap" id="about" aria-labelledby="about-title">
     <div>
-      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>关于小站</p>
-      <h2 id="about-title">和 AI 一起，<br>把想法做成游戏。</h2>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="about.eyebrow">关于小站</span></p>
+      <h2 id="about-title" data-i18n="about.title">和 AI 一起，<br>把想法做成游戏。</h2>
     </div>
     <div class="about-copy">
-      <p>这里是我用 AI 辅助开发的浏览器小游戏。它们都是纯前端页面：<strong>打开网页就能玩，不用注册，不用下载。</strong>电脑上可以离线运行，手机上也能直接打开。</p>
-      <p>目前上线的有九款：云上 · 自由飞行、前线、云上 · 真实飞行、陆战棋 3D、中国象棋、陆战棋、中国跳棋、黑八桌球和斗地主。源码都在 GitHub 上，欢迎来玩，也欢迎提建议。</p>
+      <p data-i18n="about.p1">这里是我用 AI 辅助开发的浏览器小游戏。它们都是纯前端页面：<strong>打开网页就能玩，不用注册，不用下载。</strong>电脑上可以离线运行，手机上也能直接打开。</p>
+      <p data-i18n="about.p2">目前上线的有九款：云上 · 自由飞行、前线、云上 · 真实飞行、陆战棋 3D、中国象棋、陆战棋、中国跳棋、黑八桌球和斗地主。源码都在 GitHub 上，欢迎来玩，也欢迎提建议。</p>
       <div class="about-links">
-        <a href="https://github.com/rivalhw" target="_blank" rel="noopener">GitHub 主页 <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/rivalhw/games" target="_blank" rel="noopener">游戏仓库 <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/rivalhw" target="_blank" rel="noopener"><span data-i18n="about.github">GitHub 主页</span> <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/rivalhw/games" target="_blank" rel="noopener"><span data-i18n="about.repo">游戏仓库</span> <span aria-hidden="true">↗</span></a>
+        <a href="https://hive.blog/@rivalhw/posts" target="_blank" rel="noopener"><span data-i18n="about.blog">Hive 区块链个人博客</span> <span aria-hidden="true">↗</span></a>
         <a href="mailto:rivalhw@gmail.com">rivalhw@gmail.com</a>
       </div>
     </div>
@@ -500,9 +577,356 @@ h1,h2,h3,p,figure{margin:0}
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>© 2026 rivalhw · 游戏小站</span>
-    <span>九款小游戏 · 用代码和 AI 做成 · <a href="https://github.com/rivalhw/games" target="_blank" rel="noopener">在 GitHub 上看源码</a></span>
+    <span data-i18n="foot.brand">© 2026 rivalhw · 游戏小站</span>
+    <span><span data-i18n="foot.made">九款小游戏 · 用代码和 AI 做成</span> · <a data-i18n="foot.source" href="https://github.com/rivalhw/games" target="_blank" rel="noopener">在 GitHub 上看源码</a></span>
   </div>
 </footer>
+
+<script>
+(function(){
+  'use strict';
+  /* 三套词条键必须一致；繁体是手写的，不要自动转换。默认简体，不看浏览器语言。 */
+  var KEY = 'lobby_lang';
+  var HTML_LANG = {cn:'zh-CN', tw:'zh-Hant', en:'en'};
+  var I18N = {
+    cn: {
+      "meta.title": "rivalhw 游戏小站 · 九款打开就能玩的小游戏",
+      "meta.desc": "rivalhw 的浏览器游戏小站：云上 · 自由飞行、前线、云上 · 真实飞行、陆战棋 3D、中国象棋、陆战棋、中国跳棋、黑八桌球和斗地主。九款打开就能玩的小游戏，不用安装，不用注册，手机和电脑都能玩。",
+      "og.desc": "从自由飞行和第一人称战场，到真实航线、3D 陆战棋、象棋、跳棋、桌球和斗地主。九款浏览器小游戏，打开就能玩。",
+      "skip": "跳到游戏列表",
+      "brand.aria": "rivalhw 游戏小站 首页",
+      "brand.seal": "弈",
+      "brand.name": "游戏小站",
+      "nav.aria": "站点导航",
+      "nav.games": "游戏",
+      "nav.about": "关于",
+      "lang.aria": "语言",
+      "hero.eyebrow": "浏览器小游戏 · 九款可玩",
+      "hero.h1a": "打开浏览器，",
+      "hero.h1b": "来一局。",
+      "hero.tagline": "飞行 · 战场 · 棋牌 · 球桌",
+      "hero.lede": "《云上 · 自由飞行》和《前线》两款大型游戏，<br>能开飞机、能打枪；还有棋局、桌球和斗地主。<br>打开网页就能玩，不用安装，也不用注册。",
+      "hero.btnFree": "进入自由飞行",
+      "hero.btnFps": "进入前线",
+      "hero.btnAll": "全部九款",
+      "tags.aria": "站点特点",
+      "tag.count": "9 款可玩",
+      "tag.install": "无需安装",
+      "tag.mobile": "手机适配",
+      "tag.offline": "可离线玩",
+      "tile.freeflight": "云上 · 自由飞行",
+      "tile.fps": "前线 · 波次生存",
+      "tile.feixing": "云上 · 真实飞行",
+      "tile.xiangqi": "中国象棋",
+      "tile.junqi3d": "陆战棋 3D",
+      "tile.junqi": "陆战棋",
+      "tile.tiaoqi": "中国跳棋",
+      "tile.zhuoqiu": "黑八桌球",
+      "tile.doudizhu": "斗地主",
+      "cap.real": "实机画面",
+      "cap.sub": "九款游戏 · 九种玩法",
+      "games.eyebrow": "游戏列表 · 9 款",
+      "games.title": "九款游戏，<br>各来一局。",
+      "games.note": "《云上 · 自由飞行》和《前线》两款大型游戏，另有棋局、球桌和斗地主。<br>点开任意一张卡片，直接进游戏。",
+      "badge.big": "大型",
+      "badge.play": "可玩",
+      "badge.new": "新上线",
+      "freeflight.aria": "进入《云上 · 自由飞行》",
+      "freeflight.kicker": "3D · 飞行",
+      "freeflight.title": "云上<span>自由飞行</span>",
+      "freeflight.desc": "一座海岛，一架小飞机，三种玩法：自由飞行、穿环竞速、降落挑战。五个时段、两种视角，键盘、鼠标和触屏都能飞。",
+      "freeflight.go": "进入海岛",
+      "fps.aria": "进入《前线 · 波次生存》",
+      "fps.kicker": "第一人称 · 波次生存",
+      "fps.title": "前线<span>波次生存</span>",
+      "fps.desc": "九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战一路打到 1:1 乡村老家。",
+      "fps.go": "进入战场",
+      "feixing.aria": "进入《云上 · 真实飞行》",
+      "feixing.kicker": "3D · 飞行",
+      "feixing.title": "云上<span>真实飞行</span>",
+      "feixing.desc": "驾驶三种飞机飞过 16 公里的海岛，还能飞广州→深圳、珠海航线。",
+      "feixing.go": "进入天空",
+      "xiangqi.aria": "进入《中国象棋 · 楚河汉界》",
+      "xiangqi.kicker": "2D · 中国象棋",
+      "xiangqi.title": "中国象棋<span>楚河汉界</span>",
+      "xiangqi.desc": "α-β 搜索 AI，三档难度，也可以和身边的人同屏下一盘。",
+      "xiangqi.go": "进入棋局",
+      "junqi3d.aria": "进入《陆战棋 3D · 野战沙场》",
+      "junqi3d.kicker": "3D · 陆战棋",
+      "junqi3d.title": "陆战棋 3D<span>野战沙场</span>",
+      "junqi3d.desc": "兵人棋子，铁路、沙袋与枪火。把暗棋下成一场野战。",
+      "junqi3d.go": "进入战场",
+      "zhuoqiu.aria": "进入《黑八桌球 · 一杆清台》",
+      "zhuoqiu.kicker": "桌球 · 物理",
+      "zhuoqiu.title": "黑八桌球<span>一杆清台</span>",
+      "zhuoqiu.desc": "拖动台面瞄准，拉右侧力度条蓄力击球。清完己方球，再把黑 8 送进袋。",
+      "zhuoqiu.go": "进入球桌",
+      "junqi.aria": "进入《陆战棋 · 军棋对战》",
+      "junqi.kicker": "2D · 陆战棋",
+      "junqi.title": "陆战棋<span>军棋对战</span>",
+      "junqi.desc": "司令、工兵、地雷和炸弹。经典暗棋，支持人机和双人同屏。",
+      "junqi.go": "进入棋局",
+      "tiaoqi.aria": "进入《中国跳棋 · 星阵跃子》",
+      "tiaoqi.kicker": "棋类 · 中国跳棋",
+      "tiaoqi.title": "中国跳棋<span>星阵跃子</span>",
+      "tiaoqi.desc": "搭桥、连跳，看谁先把十枚棋子送进对面的星形营地。",
+      "tiaoqi.go": "进入棋局",
+      "doudizhu.aria": "进入《斗地主 · 两副牌》",
+      "doudizhu.kicker": "卡牌 · 单机对战",
+      "doudizhu.title": "斗地主<span>两副牌</span>",
+      "doudizhu.desc": "两副牌，一个地主对三个农民。三家电脑各有打法，还有记牌器、托管、提示、三语界面和粤语报牌。",
+      "doudizhu.go": "进入牌桌",
+      "about.eyebrow": "关于小站",
+      "about.title": "和 AI 一起，<br>把想法做成游戏。",
+      "about.p1": "这里是我用 AI 辅助开发的浏览器小游戏。它们都是纯前端页面：<strong>打开网页就能玩，不用注册，不用下载。</strong>电脑上可以离线运行，手机上也能直接打开。",
+      "about.p2": "目前上线的有九款：云上 · 自由飞行、前线、云上 · 真实飞行、陆战棋 3D、中国象棋、陆战棋、中国跳棋、黑八桌球和斗地主。源码都在 GitHub 上，欢迎来玩，也欢迎提建议。",
+      "about.github": "GitHub 主页",
+      "about.repo": "游戏仓库",
+      "about.blog": "Hive 区块链个人博客",
+      "foot.brand": "© 2026 rivalhw · 游戏小站",
+      "foot.made": "九款小游戏 · 用代码和 AI 做成",
+      "foot.source": "在 GitHub 上看源码",
+      "img.ddzTile": "doudizhu/screenshots/cn-4-rocket.jpg",
+      "img.ddzCard": "doudizhu/screenshots/cn-3-bomb.jpg"
+    },
+    tw: {
+      "meta.title": "rivalhw 遊戲小站 · 九款打開就能玩的小遊戲",
+      "meta.desc": "rivalhw 的瀏覽器遊戲小站：雲上 · 自由飛行、前線、雲上 · 真實飛行、陸戰棋 3D、中國象棋、陸戰棋、中國跳棋、黑八撞球和鬥地主。九款打開就能玩的小遊戲，不用安裝，不用註冊，手機和電腦都能玩。",
+      "og.desc": "從自由飛行和第一人稱戰場，到真實航線、3D 陸戰棋、象棋、跳棋、撞球和鬥地主。九款瀏覽器小遊戲，打開就能玩。",
+      "skip": "跳到遊戲列表",
+      "brand.aria": "rivalhw 遊戲小站 首頁",
+      "brand.seal": "弈",
+      "brand.name": "遊戲小站",
+      "nav.aria": "網站導覽",
+      "nav.games": "遊戲",
+      "nav.about": "關於",
+      "lang.aria": "語言",
+      "hero.eyebrow": "瀏覽器小遊戲 · 九款可玩",
+      "hero.h1a": "打開瀏覽器，",
+      "hero.h1b": "來一局。",
+      "hero.tagline": "飛行 · 戰場 · 棋牌 · 球桌",
+      "hero.lede": "《雲上 · 自由飛行》和《前線》兩款大型遊戲，<br>能開飛機、能打槍；還有棋局、撞球和鬥地主。<br>打開網頁就能玩，不用安裝，也不用註冊。",
+      "hero.btnFree": "進入自由飛行",
+      "hero.btnFps": "進入前線",
+      "hero.btnAll": "全部九款",
+      "tags.aria": "網站特點",
+      "tag.count": "9 款可玩",
+      "tag.install": "無需安裝",
+      "tag.mobile": "支援手機",
+      "tag.offline": "可離線玩",
+      "tile.freeflight": "雲上 · 自由飛行",
+      "tile.fps": "前線 · 波次生存",
+      "tile.feixing": "雲上 · 真實飛行",
+      "tile.xiangqi": "中國象棋",
+      "tile.junqi3d": "陸戰棋 3D",
+      "tile.junqi": "陸戰棋",
+      "tile.tiaoqi": "中國跳棋",
+      "tile.zhuoqiu": "黑八撞球",
+      "tile.doudizhu": "鬥地主",
+      "cap.real": "實機畫面",
+      "cap.sub": "九款遊戲 · 九種玩法",
+      "games.eyebrow": "遊戲列表 · 9 款",
+      "games.title": "九款遊戲，<br>各來一局。",
+      "games.note": "《雲上 · 自由飛行》和《前線》兩款大型遊戲，另有棋局、球桌和鬥地主。<br>點開任意一張卡片，直接進遊戲。",
+      "badge.big": "大型",
+      "badge.play": "可玩",
+      "badge.new": "新上線",
+      "freeflight.aria": "進入《雲上 · 自由飛行》",
+      "freeflight.kicker": "3D · 飛行",
+      "freeflight.title": "雲上<span>自由飛行</span>",
+      "freeflight.desc": "一座海島，一架小飛機，三種玩法：自由飛行、穿環競速、降落挑戰。五個時段、兩種視角，鍵盤、滑鼠和觸控螢幕都能飛。",
+      "freeflight.go": "進入海島",
+      "fps.aria": "進入《前線 · 波次生存》",
+      "fps.kicker": "第一人稱 · 波次生存",
+      "fps.title": "前線<span>波次生存</span>",
+      "fps.desc": "九張戰場、晝夜雨雪，房屋能炸塌、車能開走；從城市巷戰一路打到 1:1 鄉村老家。",
+      "fps.go": "進入戰場",
+      "feixing.aria": "進入《雲上 · 真實飛行》",
+      "feixing.kicker": "3D · 飛行",
+      "feixing.title": "雲上<span>真實飛行</span>",
+      "feixing.desc": "駕駛三種飛機飛過 16 公里的海島，還能飛廣州→深圳、珠海航線。",
+      "feixing.go": "進入天空",
+      "xiangqi.aria": "進入《中國象棋 · 楚河漢界》",
+      "xiangqi.kicker": "2D · 中國象棋",
+      "xiangqi.title": "中國象棋<span>楚河漢界</span>",
+      "xiangqi.desc": "α-β 搜尋 AI，三檔難度，也可以和身邊的人同螢幕下一盤。",
+      "xiangqi.go": "進入棋局",
+      "junqi3d.aria": "進入《陸戰棋 3D · 野戰沙場》",
+      "junqi3d.kicker": "3D · 陸戰棋",
+      "junqi3d.title": "陸戰棋 3D<span>野戰沙場</span>",
+      "junqi3d.desc": "兵人棋子，鐵路、沙袋與槍火。把暗棋下成一場野戰。",
+      "junqi3d.go": "進入戰場",
+      "zhuoqiu.aria": "進入《黑八撞球 · 一桿清檯》",
+      "zhuoqiu.kicker": "撞球 · 物理",
+      "zhuoqiu.title": "黑八撞球<span>一桿清檯</span>",
+      "zhuoqiu.desc": "拖動檯面瞄準，拉右側力度條蓄力擊球。清完己方球，再把黑 8 送進袋。",
+      "zhuoqiu.go": "進入球桌",
+      "junqi.aria": "進入《陸戰棋 · 軍棋對戰》",
+      "junqi.kicker": "2D · 陸戰棋",
+      "junqi.title": "陸戰棋<span>軍棋對戰</span>",
+      "junqi.desc": "司令、工兵、地雷和炸彈。經典暗棋，支援人機和雙人同螢幕。",
+      "junqi.go": "進入棋局",
+      "tiaoqi.aria": "進入《中國跳棋 · 星陣躍子》",
+      "tiaoqi.kicker": "棋類 · 中國跳棋",
+      "tiaoqi.title": "中國跳棋<span>星陣躍子</span>",
+      "tiaoqi.desc": "搭橋、連跳，看誰先把十枚棋子送進對面的星形營地。",
+      "tiaoqi.go": "進入棋局",
+      "doudizhu.aria": "進入《鬥地主 · 兩副牌》",
+      "doudizhu.kicker": "卡牌 · 單機對戰",
+      "doudizhu.title": "鬥地主<span>兩副牌</span>",
+      "doudizhu.desc": "兩副牌，一個地主對三個農民。三家電腦各有打法，還有記牌器、託管、提示、三語介面和粵語報牌。",
+      "doudizhu.go": "進入牌桌",
+      "about.eyebrow": "關於小站",
+      "about.title": "和 AI 一起，<br>把想法做成遊戲。",
+      "about.p1": "這裡是我用 AI 輔助開發的瀏覽器小遊戲。它們都是純前端頁面：<strong>打開網頁就能玩，不用註冊，不用下載。</strong>電腦上可以離線執行，手機上也能直接打開。",
+      "about.p2": "目前上線的有九款：雲上 · 自由飛行、前線、雲上 · 真實飛行、陸戰棋 3D、中國象棋、陸戰棋、中國跳棋、黑八撞球和鬥地主。原始碼都在 GitHub 上，歡迎來玩，也歡迎提建議。",
+      "about.github": "GitHub 主頁",
+      "about.repo": "遊戲倉庫",
+      "about.blog": "Hive 區塊鏈個人部落格",
+      "foot.brand": "© 2026 rivalhw · 遊戲小站",
+      "foot.made": "九款小遊戲 · 用程式碼和 AI 做成",
+      "foot.source": "在 GitHub 上看原始碼",
+      "img.ddzTile": "doudizhu/screenshots/tw-4-rocket.jpg",
+      "img.ddzCard": "doudizhu/screenshots/tw-3-bomb.jpg"
+    },
+    en: {
+      "meta.title": "rivalhw Game Station · Nine games, ready to play in your browser",
+      "meta.desc": "rivalhw's browser game station: Above the Clouds · Free Flight, Frontline, Above the Clouds · Real Flight, Army Chess 3D, Chinese Chess, Army Chess, Chinese Checkers, 8-Ball Pool and Dou Dizhu (Fight the Landlord). Nine games with nothing to install and no sign-up, on phone or computer.",
+      "og.desc": "From free flight and first-person battles to real air routes, 3D army chess, Chinese chess, checkers, pool and Dou Dizhu (Fight the Landlord). Nine browser games, just open and play.",
+      "skip": "Skip to the game list",
+      "brand.aria": "rivalhw Game Station home",
+      "brand.seal": "R",
+      "brand.name": "Game Station",
+      "nav.aria": "Site navigation",
+      "nav.games": "Games",
+      "nav.about": "About",
+      "lang.aria": "Language",
+      "hero.eyebrow": "Browser games · nine to play",
+      "hero.h1a": "Open a browser,",
+      "hero.h1b": "play a round.",
+      "hero.tagline": "Flight · Battle · Boards &amp; Cards · Pool",
+      "hero.lede": "Two big games, Above the Clouds · Free Flight and Frontline, let you fly a plane or join a firefight. There are board games, pool and Dou Dizhu too. <br>Just open the page: nothing to install, no sign-up.",
+      "hero.btnFree": "Start Free Flight",
+      "hero.btnFps": "Enter Frontline",
+      "hero.btnAll": "All nine games",
+      "tags.aria": "Site features",
+      "tag.count": "9 games",
+      "tag.install": "No install",
+      "tag.mobile": "Mobile friendly",
+      "tag.offline": "Works offline",
+      "tile.freeflight": "Above the Clouds\u00a0· Free Flight",
+      "tile.fps": "Frontline · Wave Survival",
+      "tile.feixing": "Above the Clouds\u00a0· Real Flight",
+      "tile.xiangqi": "Chinese Chess",
+      "tile.junqi3d": "Army Chess 3D",
+      "tile.junqi": "Army Chess",
+      "tile.tiaoqi": "Chinese Checkers",
+      "tile.zhuoqiu": "8-Ball Pool",
+      "tile.doudizhu": "Dou Dizhu<small> (Fight the Landlord)</small>",
+      "cap.real": "Real gameplay",
+      "cap.sub": "Nine games, nine ways to play",
+      "games.eyebrow": "Game list · 9 games",
+      "games.title": "Nine games.<br>Play them all.",
+      "games.note": "Two big games, Above the Clouds · Free Flight and Frontline, plus board games, a pool table and Dou Dizhu. <br>Pick any card to jump straight in.",
+      "badge.big": "Flagship",
+      "badge.play": "Playable",
+      "badge.new": "New",
+      "freeflight.aria": "Play Above the Clouds · Free Flight",
+      "freeflight.kicker": "3D · Flight",
+      "freeflight.title": "Above the Clouds<span>Free Flight</span>",
+      "freeflight.desc": "One island, one small plane, three ways to play: free flight, ring racing and landing challenges. Five times of day, two views; fly by keyboard, mouse or touch.",
+      "freeflight.go": "Visit the island",
+      "fps.aria": "Play Frontline · Wave Survival",
+      "fps.kicker": "First-person · Wave survival",
+      "fps.title": "Frontline<span>Wave Survival</span>",
+      "fps.desc": "Nine battlefields with day, night, rain and snow. Blow down houses, drive off in vehicles, and fight from city streets to a 1:1 home village.",
+      "fps.go": "Enter the battlefield",
+      "feixing.aria": "Play Above the Clouds · Real Flight",
+      "feixing.kicker": "3D · Flight",
+      "feixing.title": "Above the Clouds<span>Real Flight</span>",
+      "feixing.desc": "Fly three kinds of aircraft over a 16 km island, or take the routes from Guangzhou to Shenzhen and Zhuhai.",
+      "feixing.go": "Take to the sky",
+      "xiangqi.aria": "Play Chinese Chess (Xiangqi)",
+      "xiangqi.kicker": "2D · Xiangqi",
+      "xiangqi.title": "Chinese Chess<span>Xiangqi</span>",
+      "xiangqi.desc": "An alpha-beta search AI with three difficulty levels, or play a friend on the same screen.",
+      "xiangqi.go": "Play a game",
+      "junqi3d.aria": "Play Army Chess 3D",
+      "junqi3d.kicker": "3D · Army Chess",
+      "junqi3d.title": "Army Chess 3D<span>Battlefield</span>",
+      "junqi3d.desc": "Toy-soldier pieces, railways, sandbags and gunfire. Hidden-piece chess, fought out as a battle.",
+      "junqi3d.go": "Enter the battlefield",
+      "zhuoqiu.aria": "Play 8-Ball Pool",
+      "zhuoqiu.kicker": "Billiards · Physics",
+      "zhuoqiu.title": "8-Ball Pool<span>Run the Table</span>",
+      "zhuoqiu.desc": "Drag on the table to aim, then pull the power bar to shoot. Clear your balls, then sink the black 8.",
+      "zhuoqiu.go": "Go to the table",
+      "junqi.aria": "Play Army Chess (Luzhanqi)",
+      "junqi.kicker": "2D · Army Chess",
+      "junqi.title": "Army Chess<span>Luzhanqi</span>",
+      "junqi.desc": "Commanders, engineers, mines and bombs. Classic hidden-piece play, against the computer or two on one screen.",
+      "junqi.go": "Play a game",
+      "tiaoqi.aria": "Play Chinese Checkers",
+      "tiaoqi.kicker": "Board game · Checkers",
+      "tiaoqi.title": "Chinese Checkers<span>Star Leap</span>",
+      "tiaoqi.desc": "Build bridges, chain your jumps, and race to move all ten pieces into the opposite point of the star.",
+      "tiaoqi.go": "Play a game",
+      "doudizhu.aria": "Play Dou Dizhu (Fight the Landlord), two decks",
+      "doudizhu.kicker": "Cards · Single player",
+      "doudizhu.title": "Dou Dizhu<span>(Fight the Landlord)</span>",
+      "doudizhu.desc": "Two decks, one landlord against three farmers. Three computer players with their own styles, card counter, auto-play, hints, three languages and Cantonese calls.",
+      "doudizhu.go": "Join the table",
+      "about.eyebrow": "About",
+      "about.title": "Turning ideas into games,<br>together with AI.",
+      "about.p1": "These are browser games I built with the help of AI. Each one is a pure front-end page: <strong>open it and play, with no sign-up and no download.</strong> They run offline on a computer and open directly on a phone.",
+      "about.p2": "Nine are live so far: Above the Clouds · Free Flight, Frontline, Above the Clouds · Real Flight, Army Chess 3D, Chinese Chess, Army Chess, Chinese Checkers, 8-Ball Pool and Dou Dizhu (Fight the Landlord). The source is on GitHub. Come and play; suggestions are welcome.",
+      "about.github": "GitHub profile",
+      "about.repo": "Game repository",
+      "about.blog": "Hive blockchain blog",
+      "foot.brand": "© 2026 rivalhw · Game Station",
+      "foot.made": "Nine small games · made with code and AI",
+      "foot.source": "View source on GitHub",
+      "img.ddzTile": "doudizhu/screenshots/en-4-rocket.jpg",
+      "img.ddzCard": "doudizhu/screenshots/en-3-bomb.jpg"
+    }
+  };
+  var buttons = document.querySelectorAll('.lang-switch button');
+
+  function apply(lang){
+    var d = I18N[lang];
+    document.documentElement.lang = HTML_LANG[lang];
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      el.innerHTML = d[el.getAttribute('data-i18n')];
+    });
+    document.querySelectorAll('[data-i18n-attr]').forEach(function(el){
+      var pair = el.getAttribute('data-i18n-attr').split(':');
+      el.setAttribute(pair[0], d[pair[1]]);
+    });
+    buttons.forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === 'tw' || saved === 'en') apply(saved);
+
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      var lang = b.getAttribute('data-lang');
+      apply(lang);
+      try { localStorage.setItem(KEY, lang); } catch (e) {}
+    });
+  });
+
+  /* 双击打开（file://）时浏览器不会自动找 index.html，点文件夹链接只会看到文件列表；线上保持原网址 */
+  if (!/^https?:$/.test(location.protocol)) {
+    document.querySelectorAll('a[href$="/"]').forEach(function(a){
+      var href = a.getAttribute('href');
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(href)) a.setAttribute('href', href + 'index.html');
+    });
+  }
+})();
+</script>
 </body>
 </html>
