@@ -64,6 +64,7 @@ h1,h2,h3,p,figure{margin:0}
 /* ---------- header ---------- */
 .site-header{position:relative; z-index:10; padding-top:26px}
 .header-inner{display:flex; align-items:center; justify-content:space-between; gap:24px}
+.header-right{display:flex; flex:1; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:12px clamp(16px,2.4vw,30px); min-width:0}
 .brand{display:inline-flex; align-items:center; gap:12px; text-decoration:none}
 .brand-seal{
   display:grid; place-items:center; width:42px; height:42px; border-radius:11px; line-height:1;
@@ -77,16 +78,19 @@ h1,h2,h3,p,figure{margin:0}
 .site-nav{display:flex; align-items:center; gap:clamp(16px,3vw,34px); font-size:14px}
 .site-nav a{position:relative; padding:8px 0; color:var(--muted); text-decoration:none; letter-spacing:.08em; transition:color .25s}
 .site-nav a:hover{color:var(--ink)}
-.site-nav a:not(.nav-github)::after{
+.site-nav a::after{
   content:""; position:absolute; left:0; right:0; bottom:3px; height:1px; background:var(--gold);
   transform:scaleX(0); transform-origin:left; transition:transform .3s;
 }
-.site-nav a:not(.nav-github):hover::after{transform:scaleX(1)}
-.site-nav .nav-github{
-  padding:8px 16px; color:var(--ink); border:1px solid rgba(217,178,106,.22); border-radius:999px;
-  transition:border-color .25s, background .25s, color .25s;
+.site-nav a:hover::after{transform:scaleX(1)}
+.contacts{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px}
+.contacts a{
+  display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:6px 14px; border-radius:999px;
+  font-size:13.5px; font-weight:600; line-height:1.3; white-space:nowrap; text-decoration:none; color:var(--gold-2);
+  border:1px solid rgba(242,212,146,.5); background:rgba(217,178,106,.12); transition:border-color .25s, background .25s;
 }
-.site-nav .nav-github:hover{border-color:rgba(217,178,106,.55); background:rgba(217,178,106,.07); color:var(--gold-2)}
+.contacts a:hover{border-color:var(--gold-2); background:rgba(217,178,106,.24)}
+.contacts svg{width:15px; height:15px; flex:0 0 auto}
 
 .eyebrow{
   display:flex; align-items:center; gap:12px; margin:0 0 26px;
@@ -321,7 +325,7 @@ html:lang(zh-Hant) .section-note{max-width:34em}
 @media (max-width:600px){
   .site-header{padding-top:18px}
   .site-nav{gap:12px}
-  .site-nav a:not(.nav-github){display:none}
+  .site-nav a{display:none}
   .brand-seal{width:38px; height:38px; font-size:25px}
   .brand-cn{font-size:15px}
   .hero{padding-top:40px; gap:38px; padding-bottom:56px}
@@ -353,6 +357,9 @@ html:lang(zh-Hant) .section-note{max-width:34em}
   :lang(en) .game--flagship h3,:lang(en) .game--wide h3{font-size:clamp(28px,8vw,36px)}
 }
 @media (max-width:760px){
+  .header-inner{flex-wrap:wrap; row-gap:12px}
+  .header-right{display:contents}
+  .contacts{width:100%}
   .lang-switch .l-long{display:none}
   .lang-switch .l-short{display:inline}
   .site-nav{gap:12px}
@@ -370,14 +377,15 @@ html:lang(zh-Hant) .section-note{max-width:34em}
   .brand{gap:8px}
   .brand-en{letter-spacing:.2em}
   .site-nav{gap:8px}
-  .site-nav .nav-github{padding:6px 8px; font-size:12px; letter-spacing:.02em}
+  .contacts{gap:5px}
+  .contacts a{gap:5px; min-height:34px; padding:5px 7px; font-size:12px}
+  .contacts svg{width:14px; height:14px}
   .lang-switch button{min-width:28px; padding:3px 4px}
   :lang(en) .brand-cn{font-size:13px; letter-spacing:.02em}
   /* 窄屏上强制换行会甩出单字，让段落自然换行 */
   .hero-lede br,.section-note br{display:none}
 }
 @media (max-width:359px){
-  .site-nav .nav-github{display:none}
   .tile em{left:5px; font-size:10px; letter-spacing:0; line-height:1.3}
   :lang(en) .tile em{left:5px; font-size:10px}
 }
@@ -396,6 +404,7 @@ html:lang(zh-Hant) .section-note{max-width:34em}
       <span class="brand-seal" aria-hidden="true" data-i18n="brand.seal">弈</span>
       <span class="brand-name"><span class="brand-en">RIVALHW</span><span class="brand-cn" data-i18n="brand.name">游戏小站</span></span>
     </a>
+    <div class="header-right">
     <nav class="site-nav" data-i18n-attr="aria-label:nav.aria" aria-label="站点导航">
       <a href="#games" data-i18n="nav.games">游戏</a>
       <a href="#about" data-i18n="nav.about">关于</a>
@@ -404,8 +413,13 @@ html:lang(zh-Hant) .section-note{max-width:34em}
         <button type="button" data-lang="tw" lang="zh-Hant" aria-label="繁體中文" aria-pressed="false"><span class="l-long">繁體</span><span class="l-short">繁</span></button>
         <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false"><span class="l-long">English</span><span class="l-short">EN</span></button>
       </div>
-      <a class="nav-github" href="https://github.com/rivalhw" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
+    <div class="contacts" role="group" data-i18n-attr="aria-label:contact.aria" aria-label="博客与联系方式">
+      <a href="https://hive.blog/@rivalhw/posts" target="_blank" rel="noopener"><span data-i18n="contact.blog">Hive 博客</span> <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/rivalhw" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="mailto:rivalhw@gmail.com"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>rivalhw@gmail.com</a>
+    </div>
+    </div>
   </div>
 </header>
 
@@ -601,6 +615,8 @@ html:lang(zh-Hant) .section-note{max-width:34em}
       "nav.games": "游戏",
       "nav.about": "关于",
       "lang.aria": "语言",
+      "contact.aria": "博客与联系方式",
+      "contact.blog": "Hive 博客",
       "hero.eyebrow": "浏览器小游戏 · 九款可玩",
       "hero.h1a": "打开浏览器，",
       "hero.h1b": "来一局。",
@@ -701,6 +717,8 @@ html:lang(zh-Hant) .section-note{max-width:34em}
       "nav.games": "遊戲",
       "nav.about": "關於",
       "lang.aria": "語言",
+      "contact.aria": "部落格與聯絡方式",
+      "contact.blog": "Hive 部落格",
       "hero.eyebrow": "瀏覽器小遊戲 · 九款可玩",
       "hero.h1a": "打開瀏覽器，",
       "hero.h1b": "來一局。",
@@ -801,6 +819,8 @@ html:lang(zh-Hant) .section-note{max-width:34em}
       "nav.games": "Games",
       "nav.about": "About",
       "lang.aria": "Language",
+      "contact.aria": "Blog and contact",
+      "contact.blog": "Hive Blog",
       "hero.eyebrow": "Browser games · nine to play",
       "hero.h1a": "Open a browser,",
       "hero.h1b": "play a round.",
