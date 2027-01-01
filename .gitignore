@@ -23,6 +23,11 @@
 !/feixing/
 !/feixing_freeflight/
 !/doudizhu/
+!/dezhou/
+
+# 不发布的测试产物
+/dezhou/tests/.profile/
+/dezhou/tests/shots/
 
 # 不发布的旧备份
 /junqi/index.html.bak-*
