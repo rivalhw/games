@@ -1,0 +1,52 @@
+{
+ "liner-free-air": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "2e0fc603b9d2348bce57fefd71f4f1a427ba9559"
+ },
+ "liner-free-runway": {
+  "n": 5400,
+  "crashes": 1,
+  "sha": "aae0bf244b3a654cf2a5341a47a9673d8b77cce7"
+ },
+ "liner-land-air": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "8e36daa56bcfd72339a8d9754d24a04fa4456e9e"
+ },
+ "liner-land-runway": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "d2a3c9345012fb30f585b8d8cb0877564e56f2dc"
+ },
+ "prop-free-air": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "26716c80ad23790f7e9e0ba2ff4b2e62e04cbcd0"
+ },
+ "prop-free-runway": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "b17a0856e3786a93b518ce44649cd665d271b329"
+ },
+ "prop-race-air": {
+  "n": 5400,
+  "crashes": 8,
+  "sha": "893599fdc1722f45e874f0807b71906a95792ad2"
+ },
+ "prop-race-runway": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "c84518da2f04b77611c82dc4d965de3d48a0adda"
+ },
+ "prop-land-air": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "027f94fc4e791af936f3e320dd1aba9ae600d1bc"
+ },
+ "prop-land-runway": {
+  "n": 5400,
+  "crashes": 0,
+  "sha": "0c7a36a6d68f0e005e3def1b6a402f9c63880432"
+ }
+}

@@ -37,7 +37,7 @@
 |---|---|---|---|---|
 | 🔥 🛩️ 云上 · 自由飞行 | 3D 飞行 | 一座海岛、一架小飞机；自由飞行、穿环竞速、降落挑战。 | **[进入海岛 →](https://rivalhw.github.io/games/feixing_freeflight/)** | [README](https://github.com/rivalhw/games/blob/main/feixing_freeflight/README.md) |
 | 🔥 🎯 前线 · 波次生存 | 第一人称射击 | 九张战场、昼夜雨雪，房屋能炸塌、车能开走；从城市巷战打到 1:1 乡村老家。 | **[进入战场 →](https://rivalhw.github.io/games/fps/)** | [README](https://github.com/rivalhw/games/blob/main/fps/README.md) |
-| 🛫 云上 · 真实飞行 | 3D 飞行 | 16 公里海岛、三种飞机；自由飞行、穿环竞速、降落挑战，还有广州→深圳、珠海航线。 | **[进入天空 →](https://rivalhw.github.io/games/feixing/)** | [README](https://github.com/rivalhw/games/blob/main/feixing/README.md) |
+| 🛫 云上 · 真实飞行 **2.0** | 3D 飞行 | 16 公里海岛、三种飞机（超音速战斗机重做）、可放大的座舱仪表；自由飞行、穿环竞速、降落挑战，还有广州→深圳、珠海航线；简体 / 繁體 / English。 | **[进入天空 →](https://rivalhw.github.io/games/feixing/)** | [README](https://github.com/rivalhw/games/blob/main/feixing/README.md) |
 | 🪖 陆战棋 3D · 野战沙场 | 3D 暗棋 | 兵人棋子、铁路与沙袋工事，把暗棋下成一场野战。 | **[进入战场 →](https://rivalhw.github.io/games/junqi3d/)** | [README](https://github.com/rivalhw/games/blob/main/junqi3d/README.md) |
 | ♟️ 中国象棋 · 楚河汉界 | 2D 棋类 | α-β 搜索 AI，三档难度，双人同屏，走法提示和悔棋。 | **[开始对弈 →](https://rivalhw.github.io/games/xiangqi/)** | [README](https://github.com/rivalhw/games/blob/main/xiangqi/README.md) |
 | 🎖️ 陆战棋 · 军棋对战 | 2D 暗棋 | 司令、工兵、地雷和炸弹。经典陆战棋，支持人机与双人同屏。 | **[进入棋局 →](https://rivalhw.github.io/games/junqi/)** | [README](https://github.com/rivalhw/games/blob/main/junqi/README.md) |
@@ -53,7 +53,7 @@
   <tr>
     <td align="center"><a href="https://rivalhw.github.io/games/feixing_freeflight/"><img src="https://rivalhw.github.io/games/feixing_freeflight/screenshots/flight.png" width="240" alt="云上 · 自由飞行：小飞机飞过海岛、雪山和农田"></a><br><sub>云上 · 自由飞行</sub></td>
     <td align="center"><a href="https://rivalhw.github.io/games/fps/"><img src="https://rivalhw.github.io/games/fps/screenshots/night-street.jpg" width="240" alt="前线 · 波次生存：夜战街区，第一人称持枪迎战来袭的敌兵"></a><br><sub>前线 · 波次生存</sub></td>
-    <td align="center"><a href="https://rivalhw.github.io/games/feixing/"><img src="https://rivalhw.github.io/games/feixing/images/12_29_010.jpg" width="240" alt="云上 · 真实飞行：驾驶客机飞过海岸机场"></a><br><sub>云上 · 真实飞行</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/feixing/"><img src="https://rivalhw.github.io/games/feixing/images/12_29_010.jpg" width="240" alt="云上 · 真实飞行：驾驶客机飞过海岸机场"></a><br><sub>云上 · 真实飞行 2.0</sub></td>
   </tr>
   <tr>
     <td align="center"><a href="https://rivalhw.github.io/games/junqi3d/"><img src="https://rivalhw.github.io/games/junqi3d/screenshots/battlefield.jpg" width="240" alt="陆战棋 3D · 野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a><br><sub>陆战棋 3D · 野战沙场</sub></td>
@@ -71,8 +71,8 @@
 
 - **纯静态**：每个游戏都有自己目录下的 `index.html`，HTML、CSS、JavaScript 全在里面；没有构建步骤，没有包管理器。
 - **不联网也能玩**：电脑上直接双击打开；手机可通过游戏目录里的 `serve.ps1` / `启动手机服务.bat` 在同一 Wi-Fi 下访问。
-- **中文界面**：规则说明、操作提示都是中文，手机和电脑都做了适配。
-- **各有各的玩法**：云上 · 自由飞行是一座海岛、一架小飞机的轻量版，有自由飞行、穿环竞速和降落挑战；前线是第一人称波次生存射击，九张战场、昼夜雨雪，场景可破坏，还能开车和扔手雷；云上 · 真实飞行可以驾驶三种飞机看海岛、练起降，还能飞广州→深圳、珠海航线；象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟；斗地主是两副牌单机对战，三家电脑各有打法，还有记牌器、托管和三语界面。
+- **界面语言**：以中文为主；云上 · 真实飞行、斗地主和德州扑克可以切换简体、繁體和 English。手机和电脑都做了适配。
+- **各有各的玩法**：云上 · 自由飞行是一座海岛、一架小飞机的轻量版，有自由飞行、穿环竞速和降落挑战；前线是第一人称波次生存射击，九张战场、昼夜雨雪，场景可破坏，还能开车和扔手雷；云上 · 真实飞行 2.0 可以驾驶小飞机、客机和超音速战斗机看海岛、练起降，还能飞广州→深圳、珠海航线；象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟；斗地主是两副牌单机对战，三家电脑各有打法，还有记牌器、托管和三语界面。
 
 每个游戏的玩法、操作、素材来源和许可，见各目录里的 README。
 
