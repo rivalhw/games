@@ -44,8 +44,9 @@
 | 🔵 中国跳棋 · 星阵跃子 | 棋类 | 搭桥、连跳，率先把十枚棋子送进对面的星形营地。 | **[进入棋局 →](https://rivalhw.github.io/games/tiaoqi/)** | [README](https://github.com/rivalhw/games/blob/main/tiaoqi/README.md) |
 | 🎱 黑八桌球 · 一杆清台 | 桌球 | 拖动台面瞄准，拉力度条击球；清完己方球，再把黑 8 送进袋。 | **[进入球桌 →](https://rivalhw.github.io/games/zhuoqiu/)** | [README](https://github.com/rivalhw/games/blob/main/zhuoqiu/README.md) |
 | 🃏 斗地主 · 两副牌 | 卡牌 · 单机 | 两副牌，1 个地主对 3 个电脑农民；三家电脑各有打法，还有记牌器、托管、提示和三语界面。 | **[进入牌桌 →](https://rivalhw.github.io/games/doudizhu/)** | [README](https://github.com/rivalhw/games/blob/main/doudizhu/README.md) |
+| ♠️ 德州扑克 · 鎏金牌局 | 卡牌 · 单机 | 无限注德州扑克：现金局与锦标赛，1–5 名 AI 对手，三档难度，还有胜率条；支持简体 / 繁體 / English。 | **[进入牌局 →](https://rivalhw.github.io/games/dezhou/)** | [README](https://github.com/rivalhw/games/blob/main/dezhou/README.md) |
 
-九款都是纯前端页面，在电脑和手机浏览器上都能玩。在线版托管在 GitHub Pages；也可以下载整个仓库离线玩：象棋、陆战棋、跳棋和桌球都是单文件，双击各自的 `index.html` 即可；斗地主保留整个 `doudizhu` 目录（`index.html` 和 `voice.js`，后者提供粤语报牌录音）；陆战棋 3D、前线和两款云上飞行需要保留各自目录里的 `vendor/`（前线要保留整个 `fps` 目录；云上 · 真实飞行要保留整个 `feixing` 目录，包括 `route/` 航线数据；云上 · 自由飞行要保留整个 `feixing_freeflight` 目录）。手机通过局域网访问的方法见各游戏的 README。
+十款都是纯前端页面，在电脑和手机浏览器上都能玩。在线版托管在 GitHub Pages；也可以下载整个仓库离线玩：象棋、陆战棋、跳棋、桌球和德州扑克都是单文件，双击各自的 `index.html` 即可；斗地主保留整个 `doudizhu` 目录（`index.html` 和 `voice.js`，后者提供粤语报牌录音）；陆战棋 3D、前线和两款云上飞行需要保留各自目录里的 `vendor/`（前线要保留整个 `fps` 目录；云上 · 真实飞行要保留整个 `feixing` 目录，包括 `route/` 航线数据；云上 · 自由飞行要保留整个 `feixing_freeflight` 目录）。手机通过局域网访问的方法见各游戏的 README。
 
 ## 游戏截图
 
@@ -65,6 +66,9 @@
     <td align="center"><a href="https://rivalhw.github.io/games/zhuoqiu/"><img src="https://rivalhw.github.io/games/assets/zhuoqiu-table.png" width="240" alt="黑八桌球 · 一杆清台对局画面"></a><br><sub>黑八桌球 · 一杆清台</sub></td>
     <td align="center"><a href="https://rivalhw.github.io/games/doudizhu/"><img src="https://rivalhw.github.io/games/doudizhu/screenshots/cn-3-bomb.jpg" width="240" alt="斗地主 · 两副牌：炸弹特效与手牌"></a><br><sub>斗地主 · 两副牌</sub></td>
   </tr>
+  <tr>
+    <td align="center" colspan="3"><a href="https://rivalhw.github.io/games/dezhou/"><img src="https://rivalhw.github.io/games/dezhou/screenshots/table.jpg" width="240" alt="德州扑克 · 鎏金牌局：无限注德州扑克对局画面"></a><br><sub>德州扑克 · 鎏金牌局</sub></td>
+  </tr>
 </table>
 
 ## 这个仓库
@@ -72,7 +76,7 @@
 - **纯静态**：每个游戏都有自己目录下的 `index.html`，HTML、CSS、JavaScript 全在里面；没有构建步骤，没有包管理器。
 - **不联网也能玩**：电脑上直接双击打开；手机可通过游戏目录里的 `serve.ps1` / `启动手机服务.bat` 在同一 Wi-Fi 下访问。
 - **界面语言**：以中文为主；云上 · 真实飞行、斗地主和德州扑克可以切换简体、繁體和 English。手机和电脑都做了适配。
-- **各有各的玩法**：云上 · 自由飞行是一座海岛、一架小飞机的轻量版，有自由飞行、穿环竞速和降落挑战；前线是第一人称波次生存射击，九张战场、昼夜雨雪，场景可破坏，还能开车和扔手雷；云上 · 真实飞行 2.0 可以驾驶小飞机、客机和超音速战斗机看海岛、练起降，还能飞广州→深圳、珠海航线；象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟；斗地主是两副牌单机对战，三家电脑各有打法，还有记牌器、托管和三语界面。
+- **各有各的玩法**：云上 · 自由飞行是一座海岛、一架小飞机的轻量版，有自由飞行、穿环竞速和降落挑战；前线是第一人称波次生存射击，九张战场、昼夜雨雪，场景可破坏，还能开车和扔手雷；云上 · 真实飞行 2.0 可以驾驶小飞机、客机和超音速战斗机看海岛、练起降，还能飞广州→深圳、珠海航线；象棋和陆战棋有 AI 与双人同屏；跳棋可以和 AI 或朋友对弈；桌球用 Canvas 实时物理模拟；斗地主是两副牌单机对战，三家电脑各有打法，还有记牌器、托管和三语界面；德州扑克是 1–5 名 AI 对手的无限注对战，有现金局与锦标赛、三档难度和胜率条。
 
 每个游戏的玩法、操作、素材来源和许可，见各目录里的 README。
 
