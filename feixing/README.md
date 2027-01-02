@@ -14,6 +14,10 @@
 
 ## 2.0 版更新
 
+![超音速战斗机飞过海岛](https://rivalhw.github.io/games/feixing/images/jet_2_0.jpg)
+
+*2.0 版重做的喷气机：新外形、三种涂装、单座全景座舱。*
+
 - **三种语言**：简体中文、繁體中文、English，游戏中随时切换。
 - **喷气机重做**：超音速单发战斗机，新外形、三种涂装、单座全景座舱；指哪飞哪、横滚和桶滚、加力。
 - **临场感**：加力尾焰、大过载水汽和发暗、音爆、贴海水花、气流和视野拉伸，发动机声分层合成。
@@ -286,6 +290,10 @@ A flying game that runs in your browser: an island about 16 km across, three air
 *Guangzhou Baiyun Airport: holding short of the runway as Tower calls “line up and wait”*
 
 ## What is new in 2.0
+
+![The rebuilt supersonic jet over the island](https://rivalhw.github.io/games/feixing/images/jet_2_0.jpg)
+
+*The rebuilt jet: a new airframe, three paint schemes and a single-seat panoramic cockpit.*
 
 - **Three languages:** Simplified Chinese, Traditional Chinese and English, switchable at any time.
 - **A rebuilt jet:** a supersonic single-engine fighter with a new airframe, three paint schemes and a single-seat panoramic cockpit; fly where you point, roll and barrel roll, light the afterburner.

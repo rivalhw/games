@@ -54,7 +54,7 @@
   <tr>
     <td align="center"><a href="https://rivalhw.github.io/games/feixing_freeflight/"><img src="https://rivalhw.github.io/games/feixing_freeflight/screenshots/flight.png" width="240" alt="云上 · 自由飞行：小飞机飞过海岛、雪山和农田"></a><br><sub>云上 · 自由飞行</sub></td>
     <td align="center"><a href="https://rivalhw.github.io/games/fps/"><img src="https://rivalhw.github.io/games/fps/screenshots/night-street.jpg" width="240" alt="前线 · 波次生存：夜战街区，第一人称持枪迎战来袭的敌兵"></a><br><sub>前线 · 波次生存</sub></td>
-    <td align="center"><a href="https://rivalhw.github.io/games/feixing/"><img src="https://rivalhw.github.io/games/feixing/images/12_29_010.jpg" width="240" alt="云上 · 真实飞行：驾驶客机飞过海岸机场"></a><br><sub>云上 · 真实飞行 2.0</sub></td>
+    <td align="center"><a href="https://rivalhw.github.io/games/feixing/"><img src="https://rivalhw.github.io/games/feixing/images/jet_2_0.jpg" width="240" alt="云上 · 真实飞行 2.0：超音速战斗机飞过海岛"></a><br><sub>云上 · 真实飞行 2.0</sub></td>
   </tr>
   <tr>
     <td align="center"><a href="https://rivalhw.github.io/games/junqi3d/"><img src="https://rivalhw.github.io/games/junqi3d/screenshots/battlefield.jpg" width="240" alt="陆战棋 3D · 野战沙场：兵人棋子在铁路和沙袋工事间列阵"></a><br><sub>陆战棋 3D · 野战沙场</sub></td>
