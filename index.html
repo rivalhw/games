@@ -216,9 +216,13 @@ h1,h2,h3,p,figure{margin:0}
   content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
   background:linear-gradient(90deg,rgba(10,8,6,0) 74%,rgba(10,8,6,.42) 88%,rgba(10,8,6,.9) 100%);
 }
-.game--feixing::after{
-  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
-  background:linear-gradient(90deg,rgba(10,8,6,.995) 0%,rgba(10,8,6,.96) 12%,rgba(10,8,6,.6) 21%,rgba(10,8,6,0) 35%);
+.game--feixing::before{
+  background:linear-gradient(180deg,rgba(9,7,5,.12) 0%,rgba(9,7,5,0) 45%,rgba(9,7,5,.5) 63%,rgba(10,8,6,.95) 100%);
+}
+@media (max-width:600px){
+  .game--feixing .game-bg img{object-position:2% 46%}
+  .game--feixing::before{background:linear-gradient(180deg,rgba(9,7,5,.14) 0%,rgba(9,7,5,.14) 20%,rgba(9,7,5,.62) 42%,rgba(10,8,6,.95) 100%)}
+  .game--feixing .game-kicker{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.85)}
 }
 .game:hover{transform:translateY(-6px); border-color:rgba(217,178,106,.68); box-shadow:0 36px 70px -30px rgba(0,0,0,.9), 0 0 60px -26px rgba(217,178,106,.38)}
 .game:hover .game-bg img{transform:scale(1.045)}
@@ -497,7 +501,7 @@ html:lang(zh-Hant) .section-note{max-width:34em}
       </a>
 
       <a class="game game--wide game--feixing" href="feixing/" data-i18n-attr="aria-label:feixing.aria" aria-label="进入《云上 · 真实飞行》">
-        <div class="game-bg" aria-hidden="true"><img src="feixing/images/12_29_010.jpg" alt="" width="1302" height="608" loading="lazy"></div>
+        <div class="game-bg" aria-hidden="true"><img src="feixing/images/jet_2_0.jpg" alt="" width="1246" height="840" loading="lazy"></div>
         <div class="game-top"><span class="badge"><i aria-hidden="true"></i><span data-i18n="badge.play">可玩</span></span><span class="game-no">03</span></div>
         <div class="game-info">
           <p class="game-kicker" data-i18n="feixing.kicker">3D · 飞行 · 2.0</p>
